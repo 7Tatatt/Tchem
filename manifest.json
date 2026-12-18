@@ -1,0 +1,18 @@
+{
+  "name": "Chem Tools — Free Chemistry Calculators",
+  "short_name": "Chem Tools",
+  "description": "16 free chemistry calculators that run in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d7a6f",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
