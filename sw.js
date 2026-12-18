@@ -1,4 +1,4 @@
-const CACHE = "chem-tools-v1";
+const CACHE = "chem-tools-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./favicon.svg"];
 
 self.addEventListener("install", (e) => {
