@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chem Tools">
 <title>Chem Tools: 16 Free Chemistry Calculators (Molar Mass, pH, Dilution, Gas Laws)</title>
 <meta name="description" content="Sixteen free chemistry calculators that run in your browser: molar mass from a chemical formula, dilution, molarity, pH and buffer pH, ideal gas law, Beer-Lambert, half-life, percent yield, Gibbs free energy, mole conversion, unit conversion, limiting reagent, percent composition, empirical formula and acid-base titration. No sign-up, no ads.">
 <meta property="og:type" content="website">
@@ -79,6 +82,15 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
 [dir="rtl"] td.n,[dir="rtl"] th.n{text-align:left}
 [dir="rtl"] .unit{margin-left:0;margin-right:.4rem}
 [dir="rtl"] .nav a,[dir="rtl"] .chips button{letter-spacing:0}
+.toolbar{margin-top:1rem}
+.toolbar input{max-width:28rem}
+#to-top{position:fixed;right:1rem;bottom:1rem;z-index:60;width:48px;height:48px;padding:0;
+ display:none;align-items:center;justify-content:center;border-radius:999px;font-size:1.25rem;
+ box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#to-top.show{display:flex}
+[dir="rtl"] #to-top{right:auto;left:1rem}
+.no-results{display:none;margin:1rem 0;color:var(--muted)}
+body.filtering .guides,body.filtering .faq,body.filtering h2.sec{display:none}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Chem Tools","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Free browser-based chemistry calculators: molar mass from a chemical formula, dilution, molarity, pH and buffer pH, ideal gas law, Beer-Lambert, half-life, percent yield, Gibbs free energy, mole conversion and unit conversion.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
@@ -116,11 +128,14 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
     <a href="#titration">Titration</a>
   </nav>
   <div class="row"><button type="button" class="ghost" id="share-btn">Share this page</button><button type="button" class="ghost" id="lang-btn" data-nolang>فارسی</button></div>
-<div class="toolbar">...</div>
+  <div class="toolbar">
+    <input id="tool-search" type="search" placeholder="Search calculators…" aria-label="Search calculators">
+  </div>
 </header>
 
 <main class="wrap">
-<p class="no-results" id="no-results">No calculator matches your search.</p>
+  <p class="no-results" id="no-results">No calculator matches your search.</p>
+
   <section class="card" id="molar-mass">
     <h2>Molar mass calculator</h2>
     <p class="sub">Type a formula the way you would write it. Parentheses, brackets and hydrates are supported.</p>
@@ -184,7 +199,7 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
 
   <section class="card" id="ph">
     <h2>pH calculator</h2>
-    <p class="sub">For strong acids and bases we assume complete dissociation. Weak acids and buffers need the buffer calculator below.</p>
+    <p class="sub">For strong acids and bases we assume complete dissociation. Weak acids need Ka, weak bases need Kb, and buffers need the buffer calculator below.</p>
     <form id="ph-form" autocomplete="off">
       <div class="grid">
         <div>
@@ -195,9 +210,15 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
             <option value="sa2">Strong acid, diprotic (M)</option>
             <option value="sb1">Strong base, one OH- (M)</option>
             <option value="sb2">Strong base, two OH- (M)</option>
+            <option value="wa">Weak acid, given Ka</option>
+            <option value="wb">Weak base, given Kb</option>
           </select>
         </div>
         <div><label for="ph-c">Concentration (M)</label><input id="ph-c" type="number" step="any" min="0" value="0.01"></div>
+        <div id="ph-ka-wrap" hidden>
+          <label for="ph-ka">Ka / Kb</label>
+          <input id="ph-ka" type="number" step="any" min="0" value="1.8e-5">
+        </div>
       </div>
       <div class="row"><button type="submit">Calculate</button></div>
     </form>
@@ -346,7 +367,10 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
         <div><label for="conv-from">From</label><select id="conv-from"></select></div>
         <div><label for="conv-to">To</label><select id="conv-to"></select></div>
       </div>
-      <div class="row"><button type="submit">Convert</button></div>
+      <div class="row">
+        <button type="button" class="ghost" id="conv-swap" aria-label="Swap units">⇄ Swap</button>
+        <button type="submit">Convert</button>
+      </div>
     </form>
     <div class="result" aria-live="polite">
       <div><span class="big" id="conv-value">-</span><span class="unit" id="conv-unit"></span></div>
@@ -356,19 +380,21 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
 
   <section class="card" id="limiting">
     <h2>Limiting reagent calculator</h2>
-    <p class="sub">Give two reactants with their masses and the balanced equation. The calculator finds which one runs out first and how much product forms.</p>
+    <p class="sub">Give the balanced equation and a mass for every reactant. The calculator finds which one runs out first, how much of each product forms, and what is left over.</p>
     <form id="lim-form" autocomplete="off">
-      <div class="grid">
-        <div><label for="lim-eq">Balanced equation</label><input id="lim-eq" type="text" placeholder="2H2 + O2 -> 2H2O" spellcheck="false" value="2H2 + O2 -> 2H2O"></div>
-        <div><label for="lim-m1">Mass of reactant 1 (g)</label><input id="lim-m1" type="number" step="any" min="0" value="4"></div>
-        <div><label for="lim-m2">Mass of reactant 2 (g)</label><input id="lim-m2" type="number" step="any" min="0" value="32"></div>
-      </div>
+      <label for="lim-eq">Balanced equation</label>
+      <input id="lim-eq" type="text" placeholder="2H2 + O2 -> 2H2O" spellcheck="false" value="2H2 + O2 -> 2H2O">
+      <div class="grid" id="lim-masses" style="margin-top:1rem"></div>
       <div class="row"><button type="submit">Calculate</button></div>
     </form>
     <div class="result" aria-live="polite">
       <div><span class="big" id="lim-value">-</span><span class="unit" id="lim-unit"></span></div>
       <div class="scroll"><table id="lim-table" hidden>
         <thead><tr><th>Reactant</th><th class="n">Moles</th><th class="n">Moles / coefficient</th><th>Role</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="scroll"><table id="lim-prod-table" hidden>
+        <thead><tr><th>Product</th><th class="n">Moles</th><th class="n">Mass (g)</th></tr></thead>
         <tbody></tbody>
       </table></div>
       <p class="note" id="lim-note"></p>
@@ -479,7 +505,9 @@ O 53.3</textarea>
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
+
 <button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
+
 <script>
 (function(){
   "use strict";
@@ -656,6 +684,12 @@ O 53.3</textarea>
   });
 
   /* ---------- 4. pH ---------- */
+  function togglePhKa(){
+    var mode = $("ph-mode").value;
+    $("ph-ka-wrap").hidden = !(mode === "wa" || mode === "wb");
+  }
+  $("ph-mode").addEventListener("change", togglePhKa);
+
   $("ph-form").addEventListener("submit", function(e){
     e.preventDefault();
     var mode = $("ph-mode").value, c = val("ph-c");
@@ -663,18 +697,42 @@ O 53.3</textarea>
       fail("ph-value", "ph-note", "Concentration must be a number above zero.");
       return;
     }
-    var h, oh;
+
+    var h, oh, extra = "";
+    var weak = (mode === "wa" || mode === "wb");
+
     if(mode === "h" || mode === "sa1"){ h = c; }
     else if(mode === "sa2"){ h = 2 * c; }
     else if(mode === "sb1"){ oh = c; }
-    else { oh = 2 * c; }
+    else if(mode === "sb2"){ oh = 2 * c; }
+    else {
+      var k = val("ph-ka");
+      if(!isFinite(k) || k <= 0){
+        fail("ph-value", "ph-note", "Enter a Ka or Kb above zero.");
+        return;
+      }
+      var x = (-k + Math.sqrt(k * k + 4 * k * c)) / 2;
+      if(mode === "wa"){ h = x; } else { oh = x; }
+
+      var alpha = (x / c) * 100;
+      extra = "Degree of dissociation " + num(alpha, 4) + "%. C/K = " + num(c / k, 4) + ". " +
+        (c / k < 400 ? "C/K is below 400, so the approximation may be less accurate."
+                     : "C/K is at least 400, so the approximation is reasonable.");
+    }
+
     var pH = (h !== undefined) ? -Math.log10(h) : 14 + Math.log10(oh);
     var pOH = 14 - pH;
     var n = say("ph-value", "ph-note", pH.toFixed(2));
-    n.textContent = "pOH " + pOH.toFixed(2) + ", [H+] " +
+
+    var base = "pOH " + pOH.toFixed(2) + ", [H+] " +
       num(h !== undefined ? h : Math.pow(10, -pH), 4) + " M, [OH-] " +
-      num(oh !== undefined ? oh : Math.pow(10, -pOH), 4) + " M. Assumes 25 C and complete dissociation.";
+      num(oh !== undefined ? oh : Math.pow(10, -pOH), 4) + " M. Assumes 25 C" +
+      (weak ? "." : " and complete dissociation.");
+
+    n.textContent = base + (extra ? " " + extra : "");
   });
+
+  togglePhKa();
 
   /* ---------- 5. buffer ---------- */
   $("buf-form").addEventListener("submit", function(e){
@@ -881,6 +939,14 @@ O 53.3</textarea>
   }
 
   $("conv-cat").addEventListener("change", fillUnits);
+
+  $("conv-swap").addEventListener("click", function(){
+    var from = $("conv-from"), to = $("conv-to");
+    var tmp = from.value;
+    from.value = to.value;
+    to.value = tmp;
+    $("conv-form").dispatchEvent(new Event("submit"));
+  });
 
   $("conv-form").addEventListener("submit", function(e){
     e.preventDefault();
@@ -1161,6 +1227,7 @@ O 53.3</textarea>
     .forEach(function(id){ $(id).dispatchEvent(new Event("submit")); });
 })();
 </script>
+
 <script>
 (function(){
 "use strict";
@@ -1199,13 +1266,16 @@ var FA={
 "Molar mass (g/mol, optional)":"جرم مولی (g/mol، اختیاری)",
 "Solution volume (mL)":"حجم محلول (mL)",
 "pH calculator":"ماشین‌حساب pH",
-"For strong acids and bases we assume complete dissociation. Weak acids and buffers need the buffer calculator below.":"برای اسیدها و بازهای قوی تفکیک کامل فرض می‌شود. اسید ضعیف و بافر را با ماشین‌حساب بافر پایین‌تر حساب کن.",
+"For strong acids and bases we assume complete dissociation. Weak acids need Ka, weak bases need Kb, and buffers need the buffer calculator below.":"برای اسیدها و بازهای قوی تفکیک کامل فرض می‌شود. اسید ضعیف به Ka، باز ضعیف به Kb و بافر به ماشین‌حساب بافر پایین‌تر نیاز دارد.",
 "Input":"ورودی",
 "Hydrogen ion concentration (M)":"غلظت یون هیدروژن (M)",
 "Strong acid, monoprotic (M)":"اسید قوی تک‌پروتونی (M)",
 "Strong acid, diprotic (M)":"اسید قوی دوپروتونی (M)",
 "Strong base, one OH- (M)":"باز قوی با یک OH- (M)",
 "Strong base, two OH- (M)":"باز قوی با دو OH- (M)",
+"Weak acid, given Ka":"اسید ضعیف با Ka داده‌شده",
+"Weak base, given Kb":"باز ضعیف با Kb داده‌شده",
+"Ka / Kb":"Ka یا Kb",
 "Concentration (M)":"غلظت (M)",
 "Buffer pH calculator (Henderson-Hasselbalch)":"ماشین‌حساب pH بافر (هندرسون-هاسلبالش)",
 "pH = pKa + log([A-] / [HA]). Use it for a weak acid with its conjugate base, or for a weak base with its conjugate acid.":"pH = pKa + log([A-] / [HA]). برای اسید ضعیف همراه باز مزدوجش، یا باز ضعیف همراه اسید مزدوجش.",
@@ -1252,11 +1322,11 @@ var FA={
 "Energy":"انرژی",
 "Temperature":"دما",
 "Convert":"تبدیل کن",
+"⇄ Swap":"⇄ جابه‌جایی",
+"Swap units":"جابه‌جایی واحدها",
 "Limiting reagent calculator":"ماشین‌حساب واکنش‌دهنده‌ی محدودکننده",
-"Give two reactants with their masses and the balanced equation. The calculator finds which one runs out first and how much product forms.":"دو واکنش‌دهنده با جرمشان و معادله‌ی موازنه‌شده را بده. ماشین‌حساب می‌گوید کدام اول تمام می‌شود و چقدر فرآورده می‌سازد.",
+"Give the balanced equation and a mass for every reactant. The calculator finds which one runs out first, how much of each product forms, and what is left over.":"معادله‌ی موازنه‌شده و جرم هر واکنش‌دهنده را بده. ماشین‌حساب می‌گوید کدام اول تمام می‌شود، از هر فرآورده چقدر می‌سازد و چه چیزی اضافه می‌ماند.",
 "Balanced equation":"معادله‌ی موازنه‌شده",
-"Mass of reactant 1 (g)":"جرم واکنش‌دهنده‌ی ۱ (g)",
-"Mass of reactant 2 (g)":"جرم واکنش‌دهنده‌ی ۲ (g)",
 "Percent composition calculator":"ماشین‌حساب درصد جرمی",
 "The mass percent of every element in a formula.":"درصد جرمی هر عنصر در یک فرمول.",
 "Empirical formula calculator":"ماشین‌حساب فرمول تجربی",
@@ -1294,6 +1364,7 @@ var FA={
 "Mass (g/mol)":"جرم (g/mol)",
 "Mass %":"درصد جرمی",
 "Reactant":"واکنش‌دهنده",
+"Product":"فرآورده",
 "Moles":"مول",
 "Moles / coefficient":"مول ÷ ضریب",
 "Role":"نقش",
@@ -1304,6 +1375,11 @@ var FA={
 "remaining":"باقی‌مانده",
 "absorbance":"جذب",
 "empirical formula":"فرمول تجربی",
+"Search calculators…":"جستجوی ماشین‌حساب‌ها…",
+"Search calculators":"جستجوی ماشین‌حساب‌ها",
+"Back to top":"بازگشت به بالا",
+"No calculator matches your search.":"هیچ ماشین‌حسابی با جستجوی تو پیدا نشد.",
+"none":"هیچ",
 "Type a formula first.":"اول یک فرمول بنویس.",
 "No elements found in that formula.":"هیچ عنصری در این فرمول پیدا نشد.",
 "Bad number":"عدد نامعتبر",
@@ -1311,6 +1387,7 @@ var FA={
 "Give a valid formula or a molar mass.":"یک فرمول معتبر یا جرم مولی بده.",
 "Mass and volume must be numbers, and volume above zero.":"جرم و حجم باید عدد باشند و حجم بزرگ‌تر از صفر.",
 "Concentration must be a number above zero.":"غلظت باید عددی بزرگ‌تر از صفر باشد.",
+"Enter a Ka or Kb above zero.":"یک Ka یا Kb بزرگ‌تر از صفر وارد کن.",
 "Both concentrations must be above zero, and pKa must be a number.":"هر دو غلظت باید بزرگ‌تر از صفر باشند و pKa عدد باشد.",
 "Leave exactly one field empty, the one you want solved.":"فقط یک خانه را خالی بگذار؛ همان که می‌خواهی حل شود.",
 "Volume, amount and temperature must be above zero.":"حجم، مقدار ماده و دما باید بزرگ‌تر از صفر باشند.",
@@ -1327,9 +1404,9 @@ var FA={
 "Mass must be a number.":"جرم باید عدد باشد.",
 "Type a number to convert.":"عددی برای تبدیل بنویس.",
 "Write the equation with an arrow, for example 2H2 + O2 -> 2H2O.":"معادله را با فلش بنویس، مثلاً 2H2 + O2 -> 2H2O.",
-"Need two reactants on the left side.":"سمت چپ باید دو واکنش‌دهنده داشته باشد.",
+"No reactants on the left side.":"سمت چپ واکنش‌دهنده ندارد.",
 "No product on the right side.":"سمت راست فرآورده ندارد.",
-"Give a mass for both reactants.":"جرم هر دو واکنش‌دهنده را بده.",
+"Give a mass for every reactant.":"جرم هر واکنش‌دهنده را بده.",
 "Each line should be an element and a mass, like O 53.3.":"هر خط باید یک عنصر و یک جرم باشد، مثل O 53.3.",
 "Give at least two elements.":"حداقل دو عنصر بده.",
 "Every mass must be above zero.":"هر جرم باید بزرگ‌تر از صفر باشد.",
@@ -1345,6 +1422,8 @@ var RULES=[
 [/^Dilution factor ([\d.,]+)x\. You add about ([\d.,]+) mL of solvent to ([\d.,]+) mL of stock\.$/,function(m,a,b,c){return "ضریب رقت "+a+" برابر. حدود "+b+" میلی‌لیتر حلال به "+c+" میلی‌لیتر محلول مادر اضافه کن.";}],
 [/^([\d.,]+) mol in ([\d.,]+) mL, using ([\d.,]+) g\/mol\. That is ([\d.,]+) mmol\.$/,function(m,a,b,c,d){return a+" مول در "+b+" میلی‌لیتر، با جرم مولی "+c+" گرم بر مول. یعنی "+d+" میلی‌مول.";}],
 [/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C and complete dissociation\.$/,function(m,a,b,c){return "pOH برابر "+a+"، [H+] برابر "+b+" مولار، [OH-] برابر "+c+" مولار. با فرض ۲۵ درجه و تفکیک کامل.";}],
+[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,]+)%\. C\/K = ([\d.,]+)\. C\/K is below 400, so the approximation may be less accurate\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K کمتر از ۴۰۰ است، تقریب ممکن است دقت کمتری داشته باشد.";}],
+[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,]+)%\. C\/K = ([\d.,]+)\. C\/K is at least 400, so the approximation is reasonable\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K دست‌کم ۴۰۰ است، تقریب منطقی است.";}],
 [/^Ratio \[A-\]\/\[HA\] is ([\d.,]+)\. That is inside the useful buffering range\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و داخل محدوده‌ی مفید بافر قرار دارد.";}],
 [/^Ratio \[A-\]\/\[HA\] is ([\d.,]+)\. That is outside the useful buffering range, where the ratio should stay between 0\.1 and 10\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و بیرون از محدوده‌ی مفید بافر؛ این نسبت باید بین ۰٫۱ و ۱۰ بماند.";}],
 [/^R = 0\.0820574 L atm \/ \(mol K\), temperature ([\d.,]+) K\.$/,function(m,a){return "R = 0.0820574؛ دما "+a+" کلوین.";}],
@@ -1361,7 +1440,8 @@ var RULES=[
 [/^At ([\d.,]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is negative, so the reaction is spontaneous in the forward direction\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG منفی است، پس واکنش در جهت رفت خودبه‌خودی است.";}],
 [/^At ([\d.,]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is positive, so the forward reaction is not spontaneous\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG مثبت است، پس واکنش رفت خودبه‌خودی نیست.";}],
 [/^([\d.,]+) mmol, using ([\d.,]+) g\/mol\. That is ([\d.,eE+-]+) particles, or ([\d.,]+) L of ideal gas at 0 C and 1 atm\.$/,function(m,a,b,c,d){return a+" میلی‌مول، با جرم مولی "+b+" گرم بر مول. یعنی "+c+" ذره، یا "+d+" لیتر گاز ایده‌آل در صفر درجه و یک اتمسفر.";}],
-[/^The limiting reagent is (.+)\. That gives ([\d.,]+) mol of (.+), and ([\d.,]+) g of (.+) is left over\.$/,function(m,a,b,c,d,e){return "واکنش‌دهنده‌ی محدودکننده "+a+" است. این "+b+" مول "+c+" می‌دهد و "+d+" گرم "+e+" اضافه می‌ماند.";}],
+[/^Mass of (.+) \(g\)$/,function(m,a){return "جرم "+a+" (g)";}],
+[/^Limiting reagent: (.+)\. Products: (.+)\. Left over: (.+)\.$/,function(m,a,b,c){function fl(s){return s==="none"?"هیچ":s.replace(/([\d.,]+) g of ([^,]+)/g,function(_,n,f){return faNum(n)+" گرم "+f;});}return "واکنش‌دهنده‌ی محدودکننده: "+a+". فرآورده‌ها: "+fl(b)+". باقی‌مانده: "+fl(c)+".";}],
 [/^Molar mass ([\d.,]+) g\/mol\. Percentages add up to 100%\.$/,function(m,a){return "جرم مولی "+a+" گرم بر مول. درصدها روی هم ۱۰۰ می‌شوند.";}],
 [/^Mole ratios: (.*)\. Molar mass of the empirical formula: ([\d.,]+) g\/mol\.$/,function(m,a,b){return "نسبت مول‌ها: "+a+". جرم مولی فرمول تجربی: "+b+" گرم بر مول.";}],
 [/^C1 V1 = C2 V2 with a 1:1 reaction\. ([\d.,]+) mmol of acid or base were neutralised\.$/,function(m,a){return "با رابطه‌ی C1 V1 = C2 V2 و واکنش ۱:۱، مقدار "+a+" میلی‌مول اسید یا باز خنثی شد.";}],
@@ -1384,5 +1464,46 @@ var obs=new MutationObserver(function(muts){if(lang!=="fa")return;for(var i=0;i<
 obs.observe(document.body,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+
+<script>
+(function(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll("main .card"));
+  cards.forEach(function(c){ c.dataset.search = (c.textContent || "").toLowerCase(); });
+  var search = document.getElementById("tool-search");
+  var noRes = document.getElementById("no-results");
+
+  function applyFilter(){
+    var q = (search.value || "").trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(c){
+      var hay = (c.dataset.search || "") + " " + (c.textContent || "").toLowerCase();
+      var hit = !q || hay.indexOf(q) !== -1;
+      c.hidden = !hit;
+      if(hit) shown++;
+    });
+    document.body.classList.toggle("filtering", !!q);
+    if(noRes) noRes.style.display = (q && !shown) ? "block" : "none";
+  }
+
+  if(search) search.addEventListener("input", applyFilter);
+
+  var top = document.getElementById("to-top");
+  function onScroll(){ if(top) top.classList.toggle("show", window.scrollY > 600); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if(top) top.addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+
 </body>
 </html>
