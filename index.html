@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chem Tools">
-<title>Chem Tools: 16 Free Chemistry Calculators (Molar Mass, pH, Dilution, Gas Laws)</title>
-<meta name="description" content="Sixteen free chemistry calculators that run in your browser: molar mass from a chemical formula, dilution, molarity, pH and buffer pH, ideal gas law, Beer-Lambert, half-life, percent yield, Gibbs free energy, mole conversion, unit conversion, limiting reagent, percent composition, empirical formula and acid-base titration. No sign-up, no ads.">
+<title>Chem Tools: 24 Free Chemistry Calculators (Molar Mass, pH, Dilution, Gas Laws)</title>
+<meta name="description" content="Twenty-four free chemistry calculators that run in your browser: molar mass from a chemical formula, dilution, molarity, pH and buffer pH, ideal gas law, Beer-Lambert, half-life, percent yield, Gibbs free energy, mole conversion, unit conversion, limiting reagent, percent composition, empirical formula and acid-base titration. No sign-up, no ads.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chem Tools: free chemistry calculators">
 <meta property="og:description" content="Molar mass, dilution, molarity, pH, buffers, gas laws, Beer-Lambert, half-life, yield, Gibbs energy and unit conversion. Free, in your browser.">
@@ -108,7 +108,7 @@ body.filtering .guides,body.filtering .faq,body.filtering h2.sec{display:none}
 <header class="wrap">
   <div class="brand">Chem Tools</div>
   <h1>Chemistry calculators that just work</h1>
-  <p class="lede">Sixteen free calculators for the problems that come up every week in general chemistry and lab work: molar mass, dilution, molarity, pH and buffers, gas laws, spectroscopy, kinetics, yield, thermodynamics, stoichiometry and unit conversion. No sign-up, and every calculation runs in your browser.</p>
+  <p class="lede">Twenty-four free calculators for the problems that come up every week in general chemistry and lab work: molar mass, dilution, molarity, pH and buffers, gas laws, spectroscopy, kinetics, yield, thermodynamics, stoichiometry and unit conversion. No sign-up, and every calculation runs in your browser.</p>
   <nav class="nav">
     <a href="#molar-mass">Molar mass</a>
     <a href="#dilution">Dilution</a>
@@ -129,6 +129,11 @@ body.filtering .guides,body.filtering .faq,body.filtering h2.sec{display:none}
     <a href="#antoine">Vapor pressure</a>
     <a href="#lmtd">Heat exchanger LMTD</a>
     <a href="#reynolds">Reynolds number</a>
+    <a href="#balancer">Equation balancer</a>
+    <a href="#bubble">Bubble and dew point</a>
+    <a href="#flash">Flash separation</a>
+    <a href="#nernst">Nernst equation</a>
+    <a href="#arrhenius">Arrhenius equation</a>
   </nav>
   <div class="row"><button type="button" class="ghost" id="share-btn">Share this page</button><button type="button" class="ghost" id="lang-btn" data-nolang>فارسی</button></div>
   <div class="toolbar">
@@ -502,6 +507,56 @@ O 53.3</textarea>
     <div class="result" aria-live="polite"><div><span class="big" id="re-value">-</span><span class="unit">Re</span></div><p class="note" id="re-note"></p></div>
   </section>
 
+  <section class="card" id="balancer">
+    <h2>Equation balancer</h2>
+    <p class="sub">Type an unbalanced equation with an arrow. Coefficients are found so that every element balances.</p>
+    <form id="bal-form" autocomplete="off">
+      <div class="grid"><div style="grid-column:1/-1"><label for="bal-eq">Unbalanced equation</label><input id="bal-eq" type="text" spellcheck="false" value="KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2"></div></div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div class="big" id="bal-value" style="font-size:1.4rem;word-break:break-word">-</div><p class="note" id="bal-note"></p></div>
+  </section>
+
+  <section class="card" id="bubble">
+    <h2>Bubble and dew point (binary)</h2>
+    <p class="sub">Raoult law for an ideal binary mixture, with vapor pressures from the Antoine constants above.</p>
+    <form id="bd-form" autocomplete="off">
+      <div class="grid"><div><label for="bd-a">Compound A</label><select id="bd-a"><option value="water">Water</option><option value="ethanol">Ethanol</option><option value="benzene">Benzene</option><option value="acetone">Acetone</option><option value="methanol" selected>Methanol</option></select></div><div><label for="bd-b">Compound B</label><select id="bd-b"><option value="water" selected>Water</option><option value="ethanol">Ethanol</option><option value="benzene">Benzene</option><option value="acetone">Acetone</option><option value="methanol">Methanol</option></select></div><div><label for="bd-x">Mole fraction of A</label><input id="bd-x" type="number" step="any" min="0" max="1" value="0.5"></div><div><label for="bd-p">Pressure (mmHg)</label><input id="bd-p" type="number" step="any" value="760"></div></div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span>Bubble point (C)</span> <span class="big" id="bd-tb">-</span></div><div><span>Dew point (C)</span> <span class="big" id="bd-td">-</span></div><div><span>Vapor mole fraction of A at the bubble point</span> <span class="big" id="bd-y">-</span></div><p class="note" id="bd-note"></p></div>
+  </section>
+
+  <section class="card" id="flash">
+    <h2>Flash separation (binary)</h2>
+    <p class="sub">Isothermal flash with Raoult law and the Rachford-Rice equation. Finds the vapor fraction and both compositions.</p>
+    <form id="fl-form" autocomplete="off">
+      <div class="grid"><div><label for="fl-a">Compound A</label><select id="fl-a"><option value="water">Water</option><option value="ethanol">Ethanol</option><option value="benzene">Benzene</option><option value="acetone">Acetone</option><option value="methanol" selected>Methanol</option></select></div><div><label for="fl-b">Compound B</label><select id="fl-b"><option value="water" selected>Water</option><option value="ethanol">Ethanol</option><option value="benzene">Benzene</option><option value="acetone">Acetone</option><option value="methanol">Methanol</option></select></div><div><label for="fl-z">Feed mole fraction of A</label><input id="fl-z" type="number" step="any" min="0" max="1" value="0.5"></div><div><label for="fl-t">Temperature (C)</label><input id="fl-t" type="number" step="any" value="80"></div><div><label for="fl-p">Pressure (mmHg)</label><input id="fl-p" type="number" step="any" value="760"></div></div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span>Vapor fraction V/F</span> <span class="big" id="fl-v">-</span></div><div><span>Liquid mole fraction of A</span> <span class="big" id="fl-x">-</span></div><div><span>Vapor mole fraction of A</span> <span class="big" id="fl-y">-</span></div><p class="note" id="fl-note"></p></div>
+  </section>
+
+  <section class="card" id="nernst">
+    <h2>Nernst equation</h2>
+    <p class="sub">E = E0 - (R T / n F) ln Q, for a half-cell or a full cell.</p>
+    <form id="ne-form" autocomplete="off">
+      <div class="grid"><div><label for="ne-e">Standard potential E0 (V)</label><input id="ne-e" type="number" step="any" value="1.10"></div><div><label for="ne-n">Electrons transferred n</label><input id="ne-n" type="number" step="any" min="1" value="2"></div><div><label for="ne-t">Temperature (C)</label><input id="ne-t" type="number" step="any" value="25"></div><div><label for="ne-q">Reaction quotient Q</label><input id="ne-q" type="number" step="any" min="0" value="10"></div></div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span class="big" id="ne-value">-</span><span class="unit">V</span></div><p class="note" id="ne-note"></p></div>
+  </section>
+
+  <section class="card" id="arrhenius">
+    <h2>Arrhenius equation</h2>
+    <p class="sub">k = A exp(-Ea / R T). Gives the rate constant at a temperature.</p>
+    <form id="ar-form" autocomplete="off">
+      <div class="grid"><div><label for="ar-a">Pre-exponential factor A</label><input id="ar-a" type="number" step="any" value="1e13"></div><div><label for="ar-e">Activation energy Ea (kJ/mol)</label><input id="ar-e" type="number" step="any" value="75"></div><div><label for="ar-t">Temperature (C)</label><input id="ar-t" type="number" step="any" value="25"></div></div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span class="big" id="ar-value">-</span><span class="unit" id="ar-unit"></span></div><p class="note" id="ar-note"></p></div>
+  </section>
+
   <h2 class="sec">How these calculators work</h2>
   <div class="guides">
     <article>
@@ -579,6 +634,7 @@ O 53.3</textarea>
   function num(x, digits){
     if(!isFinite(x)) return "-";
     var v = Number(x.toPrecision(digits || 6));
+    if(v !== 0 && Math.abs(v) < 1e-4) return v.toExponential();
     return v.toLocaleString("en-US",{maximumFractionDigits:6});
   }
   function val(id){ return parseFloat($(id).value); }
@@ -1275,7 +1331,7 @@ O 53.3</textarea>
     if(d1 <= 0 || d2 <= 0){ fail("lm-value","lm-note","Both end temperature differences must be above zero.","lm-unit"); return; }
     var L = Math.abs(d1 - d2) < 1e-9 ? d1 : (d1 - d2) / Math.log(d1 / d2);
     var n = say("lm-value","lm-note",num(L,6),"lm-unit","K");
-    n.textContent = "LMTD = (dT1 - dT2) / ln(dT1 / dT2).";
+    n.textContent = "The log mean of the temperature differences at the two ends.";
   });
   /* ---------- 19. Reynolds ---------- */
   $("re-form").addEventListener("submit", function(e){
@@ -1285,6 +1341,96 @@ O 53.3</textarea>
     var Re = r * v * D / mu;
     var n = say("re-value","re-note",num(Re,6));
     n.textContent = Re < 2300 ? "Laminar flow (Re below 2300)." : (Re > 4000 ? "Turbulent flow (Re above 4000)." : "Transitional flow (Re between 2300 and 4000).");
+  });
+
+  /* ---------- 20. equation balancer ---------- */
+  function balanceEq(eq){
+    var parts = eq.split(/->|=>|→|=/);
+    if(parts.length !== 2) throw new Error("Write the equation with an arrow, for example Fe + O2 -> Fe2O3.");
+    var sp = [], sg = [];
+    [0,1].forEach(function(side){ parts[side].split("+").forEach(function(t){
+      t = t.replace(/\s+/g,"").replace(/^\d+(\.\d+)?/,"");
+      if(t){ sp.push(t); sg.push(side ? -1 : 1); } }); });
+    if(sp.length < 2) throw new Error("Write the equation with an arrow, for example Fe + O2 -> Fe2O3.");
+    var cn = sp.map(function(f){ return parseGroup(f.replace(/\[/g,"(").replace(/\]/g,")")); }), els = {};
+    cn.forEach(function(c){ for(var k in c) els[k] = 1; });
+    var M = Object.keys(els).map(function(e){ return sp.map(function(_,j){ return sg[j] * (cn[j][e] || 0); }); });
+    var rows = M.length, cols = sp.length, piv = [], r = 0, c, i, k, f;
+    for(c = 0; c < cols && r < rows; c++){
+      var b = r; for(i = r; i < rows; i++) if(Math.abs(M[i][c]) > Math.abs(M[b][c])) b = i;
+      if(Math.abs(M[b][c]) < 1e-9) continue;
+      var t = M[r]; M[r] = M[b]; M[b] = t;
+      f = M[r][c]; for(k = 0; k < cols; k++) M[r][k] /= f;
+      for(i = 0; i < rows; i++) if(i !== r){ f = M[i][c]; for(k = 0; k < cols; k++) M[i][k] -= f * M[r][k]; }
+      piv.push(c); r++;
+    }
+    if(piv.length !== cols - 1) throw new Error("This equation cannot be balanced to a single answer. Check the formulas.");
+    var free = 0; for(c = 0; c < cols; c++) if(piv.indexOf(c) < 0) free = c;
+    var x = []; for(c = 0; c < cols; c++) x[c] = 0; x[free] = 1;
+    piv.forEach(function(pc, ri){ x[pc] = -M[ri][free]; });
+    for(k = 1; k <= 2000; k++){
+      var ok = x.every(function(v){ var y = v * k; return y > 0.5 && Math.abs(y - Math.round(y)) < 1e-6; });
+      if(ok) break;
+    }
+    if(k > 2000) throw new Error("This equation cannot be balanced to a single answer. Check the formulas.");
+    var co = x.map(function(v){ return Math.round(v * k); });
+    function side2(s0){ return sp.map(function(f2, j){ return sg[j] === s0 ? (co[j] > 1 ? co[j] : "") + f2 : null; }).filter(Boolean).join(" + "); }
+    return side2(1) + " -> " + side2(-1);
+  }
+  $("bal-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    try{ var n = say("bal-value","bal-note",balanceEq($("bal-eq").value)); n.textContent = "Every element has the same number of atoms on both sides."; }
+    catch(err){ fail("bal-value","bal-note",err.message); }
+  });
+  /* ---------- 21-22. Raoult: bubble/dew and flash ---------- */
+  function psat(key, T){ var p = ANT[key]; return Math.pow(10, p[0] - p[1] / (p[2] + T)); }
+  function bisect(f, lo, hi){
+    var flo = f(lo), fhi = f(hi);
+    if(!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+    for(var i = 0; i < 200; i++){ var m = (lo + hi) / 2, fm = f(m); if(flo * fm <= 0){ hi = m; } else { lo = m; flo = fm; } }
+    return (lo + hi) / 2;
+  }
+  function setv(id, t){ $(id).textContent = t; }
+  $("bd-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = $("bd-a").value, b = $("bd-b").value, x = val("bd-x"), P = val("bd-p");
+    ["bd-tb","bd-td","bd-y"].forEach(function(i){ setv(i,"-"); });
+    if(a === b || !isFinite(x) || x < 0 || x > 1 || !isFinite(P) || P <= 0){ fail("bd-tb","bd-note","Pick two different compounds, a mole fraction between 0 and 1, and a pressure above zero."); return; }
+    var tb = bisect(function(T){ return x * psat(a,T) + (1-x) * psat(b,T) - P; }, -100, 400);
+    var td = bisect(function(T){ return x * P / psat(a,T) + (1-x) * P / psat(b,T) - 1; }, -100, 400);
+    if(tb === null || td === null){ fail("bd-tb","bd-note","No solution between -100 and 400 C for these inputs."); return; }
+    setv("bd-tb", num(tb,5)); setv("bd-td", num(td,5)); setv("bd-y", num(x * psat(a,tb) / P, 4));
+    var n = $("bd-note"); n.className = "note"; n.textContent = "Antoine constants are valid only inside their own temperature range.";
+  });
+  $("fl-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = $("fl-a").value, b = $("fl-b").value, z = val("fl-z"), T = val("fl-t"), P = val("fl-p");
+    ["fl-v","fl-x","fl-y"].forEach(function(i){ setv(i,"-"); });
+    if(a === b || !isFinite(z) || z < 0 || z > 1 || !isFinite(T) || !isFinite(P) || P <= 0){ fail("fl-v","fl-note","Pick two different compounds, a mole fraction between 0 and 1, a temperature and a pressure above zero."); return; }
+    var K1 = psat(a,T) / P, K2 = psat(b,T) / P;
+    function f(v){ return z * (K1-1) / (1 + v*(K1-1)) + (1-z) * (K2-1) / (1 + v*(K2-1)); }
+    var n = $("fl-note"); n.className = "note";
+    if(f(0) <= 0){ setv("fl-v","0"); n.textContent = "Subcooled liquid: no vapor forms at this temperature and pressure."; return; }
+    if(f(1) >= 0){ setv("fl-v","1"); n.textContent = "Superheated vapor: all of the feed is vapor."; return; }
+    var v = bisect(f, 0, 1), xa = z / (1 + v*(K1-1));
+    setv("fl-v", num(v,5)); setv("fl-x", num(xa,4)); setv("fl-y", num(K1*xa,4));
+    n.textContent = "Antoine constants are valid only inside their own temperature range.";
+  });
+  /* ---------- 23. Nernst ---------- */
+  $("ne-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var E0 = val("ne-e"), nn = val("ne-n"), T = val("ne-t"), Q = val("ne-q");
+    if(![E0,nn,T,Q].every(isFinite) || nn <= 0 || Q <= 0 || T + 273.15 <= 0){ fail("ne-value","ne-note","Electrons and Q must be above zero."); return; }
+    var E = E0 - (8.314462618 * (T + 273.15) / (nn * 96485.33212)) * Math.log(Q);
+    var n = say("ne-value","ne-note",num(E,5)); n.textContent = "Natural logarithm of Q, with R = 8.314 J/(mol K) and F = 96485 C/mol.";
+  });
+  /* ---------- 24. Arrhenius ---------- */
+  $("ar-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var A = val("ar-a"), Ea = val("ar-e"), T = val("ar-t");
+    if(![A,Ea,T].every(isFinite) || A <= 0 || T + 273.15 <= 0){ fail("ar-value","ar-note","A must be above zero and the temperature above absolute zero.","ar-unit"); return; }
+    var n = say("ar-value","ar-note",num(A * Math.exp(-Ea * 1000 / (8.314462618 * (T + 273.15))), 5),"ar-unit","same unit as A");
+    n.textContent = "The unit of k is the unit of A.";
   });
 
   /* ---------- share ---------- */
@@ -1320,7 +1466,7 @@ O 53.3</textarea>
 "use strict";
 var FA={
 "Chemistry calculators that just work":"ماشین‌حساب‌های شیمی، آماده‌ی استفاده",
-"Sixteen free calculators for the problems that come up every week in general chemistry and lab work: molar mass, dilution, molarity, pH and buffers, gas laws, spectroscopy, kinetics, yield, thermodynamics, stoichiometry and unit conversion. No sign-up, and every calculation runs in your browser.":"شانزده ماشین‌حساب رایگان برای مسئله‌هایی که هر هفته در شیمی عمومی و کار آزمایشگاهی پیش می‌آید: جرم مولی، رقت، مولاریته، pH و بافر، قوانین گاز، اسپکتروسکوپی، سینتیک، بازده، ترمودینامیک، استوکیومتری و تبدیل واحد. بدون ثبت‌نام، و همه‌ی محاسبات در مرورگر خودت انجام می‌شود.",
+"Twenty-four free calculators for the problems that come up every week in general chemistry and lab work: molar mass, dilution, molarity, pH and buffers, gas laws, spectroscopy, kinetics, yield, thermodynamics, stoichiometry and unit conversion. No sign-up, and every calculation runs in your browser.":"بیست‌وچهار ماشین‌حساب رایگان برای مسئله‌هایی که هر هفته در شیمی عمومی و کار آزمایشگاهی پیش می‌آید: جرم مولی، رقت، مولاریته، pH و بافر، قوانین گاز، اسپکتروسکوپی، سینتیک، بازده، ترمودینامیک، استوکیومتری و تبدیل واحد. بدون ثبت‌نام، و همه‌ی محاسبات در مرورگر خودت انجام می‌شود.",
 "Molar mass":"جرم مولی",
 "Dilution":"رقت",
 "Molarity":"مولاریته",
@@ -1527,7 +1673,7 @@ var FA={
 "Cold out (C)":"خروجی سرد (C)",
 "Fill in all four temperatures.":"هر چهار دما را وارد کن.",
 "Both end temperature differences must be above zero.":"اختلاف دما در هر دو سر مبدل باید بزرگ‌تر از صفر باشد.",
-"LMTD = (dT1 - dT2) / ln(dT1 / dT2).":"LMTD = (dT1 - dT2) / ln(dT1 / dT2).",
+"The log mean of the temperature differences at the two ends.":"میانگین لگاریتمی اختلاف دما در دو سر مبدل.",
 "Re = density x velocity x diameter / viscosity, for flow in a pipe.":"Re = چگالی × سرعت × قطر ÷ گران‌روی، برای جریان در لوله.",
 "Density (kg/m3)":"چگالی (kg/m3)",
 "Velocity (m/s)":"سرعت (m/s)",
@@ -1538,40 +1684,82 @@ var FA={
 "Turbulent flow (Re above 4000).":"جریان آشفته (Re بیشتر از ۴۰۰۰).",
 "Transitional flow (Re between 2300 and 4000).":"جریان گذرا (Re بین ۲۳۰۰ و ۴۰۰۰).",
 "Moles of unknown per mole of known":"مول مجهول به ازای هر مول معلوم",
-"C2 V2 = n C1 V1, with n the mole ratio you entered.":"C2 V2 = n C1 V1 که n همان نسبت مولی واردشده است."
+"C2 V2 = n C1 V1, with n the mole ratio you entered.":"C2 V2 = n C1 V1 که n همان نسبت مولی واردشده است.",
+"Equation balancer":"موازنه‌ی معادله",
+"Bubble and dew point":"نقطه‌ی حباب و شبنم",
+"Flash separation":"جداسازی فلش",
+"Nernst equation":"معادله‌ی نرنست",
+"Arrhenius equation":"معادله‌ی آرنیوس",
+"Type an unbalanced equation with an arrow. Coefficients are found so that every element balances.":"یک معادله‌ی موازنه‌نشده را با فلش بنویس. ضرایب طوری پیدا می‌شوند که همه‌ی عناصر موازنه شوند.",
+"Unbalanced equation":"معادله‌ی موازنه‌نشده",
+"Write the equation with an arrow, for example Fe + O2 -> Fe2O3.":"معادله را با فلش بنویس، مثلاً Fe + O2 -> Fe2O3.",
+"This equation cannot be balanced to a single answer. Check the formulas.":"این معادله یک جواب یکتا ندارد. فرمول‌ها را بررسی کن.",
+"Every element has the same number of atoms on both sides.":"تعداد اتم‌های هر عنصر در دو طرف برابر است.",
+"Bubble and dew point (binary)":"نقطه‌ی حباب و شبنم (دوتایی)",
+"Raoult law for an ideal binary mixture, with vapor pressures from the Antoine constants above.":"قانون رائول برای مخلوط دوتایی ایده‌آل، با فشار بخار از ثابت‌های آنتوان بالا.",
+"Compound A":"ماده‌ی A",
+"Compound B":"ماده‌ی B",
+"Mole fraction of A":"کسر مولی A",
+"Pressure (mmHg)":"فشار (mmHg)",
+"Bubble point (C)":"نقطه‌ی حباب (C)",
+"Dew point (C)":"نقطه‌ی شبنم (C)",
+"Vapor mole fraction of A at the bubble point":"کسر مولی بخار A در نقطه‌ی حباب",
+"Pick two different compounds, a mole fraction between 0 and 1, and a pressure above zero.":"دو ماده‌ی متفاوت، کسر مولی بین ۰ و ۱ و فشاری بالاتر از صفر انتخاب کن.",
+"No solution between -100 and 400 C for these inputs.":"برای این ورودی‌ها بین ۱۰۰- و ۴۰۰ درجه‌ی سلسیوس جوابی نیست.",
+"Flash separation (binary)":"جداسازی فلش (دوتایی)",
+"Isothermal flash with Raoult law and the Rachford-Rice equation. Finds the vapor fraction and both compositions.":"فلش هم‌دما با قانون رائول و معادله‌ی راچفورد-رایس. کسر بخار و هر دو ترکیب را پیدا می‌کند.",
+"Feed mole fraction of A":"کسر مولی A در خوراک",
+"Vapor fraction V/F":"کسر بخار V/F",
+"Liquid mole fraction of A":"کسر مولی مایع A",
+"Vapor mole fraction of A":"کسر مولی بخار A",
+"Pick two different compounds, a mole fraction between 0 and 1, a temperature and a pressure above zero.":"دو ماده‌ی متفاوت، کسر مولی بین ۰ و ۱، دما و فشاری بالاتر از صفر انتخاب کن.",
+"Subcooled liquid: no vapor forms at this temperature and pressure.":"مایع زیرسرد: در این دما و فشار بخاری تشکیل نمی‌شود.",
+"Superheated vapor: all of the feed is vapor.":"بخار فوق‌داغ: همه‌ی خوراک بخار است.",
+"E = E0 - (R T / n F) ln Q, for a half-cell or a full cell.":"E = E0 - (R T / n F) ln Q، برای نیم‌سلول یا سلول کامل.",
+"Standard potential E0 (V)":"پتانسیل استاندارد E0 (V)",
+"Electrons transferred n":"تعداد الکترون‌های منتقل‌شده n",
+"Reaction quotient Q":"خارج‌قسمت واکنش Q",
+"Electrons and Q must be above zero.":"تعداد الکترون و Q باید بزرگ‌تر از صفر باشند.",
+"Natural logarithm of Q, with R = 8.314 J/(mol K) and F = 96485 C/mol.":"لگاریتم طبیعی Q، با R = 8.314 J/(mol K) و F = 96485 C/mol.",
+"k = A exp(-Ea / R T). Gives the rate constant at a temperature.":"k = A exp(-Ea / R T). ثابت سرعت را در یک دما می‌دهد.",
+"Pre-exponential factor A":"عامل پیش‌نمایی A",
+"Activation energy Ea (kJ/mol)":"انرژی فعال‌سازی Ea (kJ/mol)",
+"A must be above zero and the temperature above absolute zero.":"A باید بزرگ‌تر از صفر و دما بالاتر از صفر مطلق باشد.",
+"same unit as A":"هم‌واحد با A",
+"The unit of k is the unit of A.":"یکای k همان یکای A است."
 };
 var RULES=[
 [/^Molar mass of (.+)\.$/,function(m,a){return "جرم مولی "+a+".";}],
-[/^Dilution factor ([\d.,]+)x\. You add about ([\d.,]+) mL of solvent to ([\d.,]+) mL of stock\.$/,function(m,a,b,c){return "ضریب رقت "+a+" برابر. حدود "+b+" میلی‌لیتر حلال به "+c+" میلی‌لیتر محلول مادر اضافه کن.";}],
-[/^([\d.,]+) mol in ([\d.,]+) mL, using ([\d.,]+) g\/mol\. That is ([\d.,]+) mmol\.$/,function(m,a,b,c,d){return a+" مول در "+b+" میلی‌لیتر، با جرم مولی "+c+" گرم بر مول. یعنی "+d+" میلی‌مول.";}],
+[/^Dilution factor ([\d.,eE+-]+)x\. You add about ([\d.,eE+-]+) mL of solvent to ([\d.,eE+-]+) mL of stock\.$/,function(m,a,b,c){return "ضریب رقت "+a+" برابر. حدود "+b+" میلی‌لیتر حلال به "+c+" میلی‌لیتر محلول مادر اضافه کن.";}],
+[/^([\d.,eE+-]+) mol in ([\d.,eE+-]+) mL, using ([\d.,eE+-]+) g\/mol\. That is ([\d.,eE+-]+) mmol\.$/,function(m,a,b,c,d){return a+" مول در "+b+" میلی‌لیتر، با جرم مولی "+c+" گرم بر مول. یعنی "+d+" میلی‌مول.";}],
 [/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C and complete dissociation\.$/,function(m,a,b,c){return "pOH برابر "+a+"، [H+] برابر "+b+" مولار، [OH-] برابر "+c+" مولار. با فرض ۲۵ درجه و تفکیک کامل.";}],
-[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,]+)%\. C\/K = ([\d.,]+)\. C\/K is below 400, so the approximation may be less accurate\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K کمتر از ۴۰۰ است، تقریب ممکن است دقت کمتری داشته باشد.";}],
-[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,]+)%\. C\/K = ([\d.,]+)\. C\/K is at least 400, so the approximation is reasonable\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K دست‌کم ۴۰۰ است، تقریب منطقی است.";}],
-[/^Ratio \[A-\]\/\[HA\] is ([\d.,]+)\. That is inside the useful buffering range\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و داخل محدوده‌ی مفید بافر قرار دارد.";}],
-[/^Ratio \[A-\]\/\[HA\] is ([\d.,]+)\. That is outside the useful buffering range, where the ratio should stay between 0\.1 and 10\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و بیرون از محدوده‌ی مفید بافر؛ این نسبت باید بین ۰٫۱ و ۱۰ بماند.";}],
-[/^R = 0\.0820574 L atm \/ \(mol K\), temperature ([\d.,]+) K\.$/,function(m,a){return "R = 0.0820574؛ دما "+a+" کلوین.";}],
+[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,eE+-]+)%\. C\/K = ([\d.,eE+-]+)\. C\/K is below 400, so the approximation may be less accurate\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K کمتر از ۴۰۰ است، تقریب ممکن است دقت کمتری داشته باشد.";}],
+[/^pOH ([\d.]+), \[H\+\] ([\d.,eE+-]+) M, \[OH-\] ([\d.,eE+-]+) M\. Assumes 25 C\. Degree of dissociation ([\d.,eE+-]+)%\. C\/K = ([\d.,eE+-]+)\. C\/K is at least 400, so the approximation is reasonable\.$/,function(m,poh,h,oh,a,ck){return "pOH برابر "+poh+"، [H+] برابر "+h+" مولار، [OH-] برابر "+oh+" مولار. با فرض ۲۵ درجه. درجه‌ی تفکیک "+a+" درصد، C/K برابر "+ck+". چون C/K دست‌کم ۴۰۰ است، تقریب منطقی است.";}],
+[/^Ratio \[A-\]\/\[HA\] is ([\d.,eE+-]+)\. That is inside the useful buffering range\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و داخل محدوده‌ی مفید بافر قرار دارد.";}],
+[/^Ratio \[A-\]\/\[HA\] is ([\d.,eE+-]+)\. That is outside the useful buffering range, where the ratio should stay between 0\.1 and 10\.$/,function(m,a){return "نسبت [A-] به [HA] برابر "+a+" است و بیرون از محدوده‌ی مفید بافر؛ این نسبت باید بین ۰٫۱ و ۱۰ بماند.";}],
+[/^R = 0\.0820574 L atm \/ \(mol K\), temperature ([\d.,eE+-]+) K\.$/,function(m,a){return "R = 0.0820574؛ دما "+a+" کلوین.";}],
 [/^That is ([\d.,-]+) C\. R = 0\.0820574 L atm \/ \(mol K\)\.$/,function(m,a){return "یعنی "+a+" درجه‌ی سلسیوس. R = 0.0820574.";}],
-[/^A = ([\d.,]+) x ([\d.,]+) x ([\d.,]+)\.$/,function(m,a,b,c){return "A = "+a+" × "+b+" × "+c+".";}],
+[/^A = ([\d.,eE+-]+) x ([\d.,eE+-]+) x ([\d.,eE+-]+)\.$/,function(m,a,b,c){return "A = "+a+" × "+b+" × "+c+".";}],
 [/^Molar absorptivity from A \/ \(b c\)\.$/,function(){return "ضریب جذب مولی از A ÷ (b c).";}],
 [/^Path length from A \/ \(e c\)\.$/,function(){return "طول مسیر از A ÷ (e c).";}],
 [/^Concentration from A \/ \(e b\)\.$/,function(){return "غلظت از A ÷ (e b).";}],
 [/^(.*) Above about A = 1 the response usually stops being linear, so dilute and measure again\.$/,function(m,a){var t=tr(a);return (t===null?a:t)+" بالای حدود A = 1 پاسخ معمولاً دیگر خطی نیست، پس رقیق کن و دوباره اندازه بگیر.";}],
-[/^That is ([\d.,]+) half-lives, so ([\d.,]+)% of the starting amount is left and ([\d.,]+) has decayed\.$/,function(m,a,b,c){return "یعنی "+a+" نیمه‌عمر؛ "+b+" درصد از مقدار اولیه باقی مانده و "+c+" واپاشیده شده.";}],
-[/^You recovered ([\d.,]+) g of a possible ([\d.,]+) g\. Above 100% usually means the product is still wet or contains an impurity\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده بالای ۱۰۰ درصد معمولاً یعنی فرآورده هنوز خیس است یا ناخالصی دارد.";}],
-[/^You recovered ([\d.,]+) g of a possible ([\d.,]+) g\. A low yield is worth explaining in the discussion: losses in transfer, an incomplete reaction or a side reaction\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده پایین را در بحث توضیح بده: هدر رفتن در انتقال، واکنش ناقص یا واکنش جانبی.";}],
-[/^You recovered ([\d.,]+) g of a possible ([\d.,]+) g\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی.";}],
-[/^At ([\d.,]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is negative, so the reaction is spontaneous in the forward direction\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG منفی است، پس واکنش در جهت رفت خودبه‌خودی است.";}],
-[/^At ([\d.,]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is positive, so the forward reaction is not spontaneous\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG مثبت است، پس واکنش رفت خودبه‌خودی نیست.";}],
-[/^([\d.,]+) mmol, using ([\d.,]+) g\/mol\. That is ([\d.,eE+-]+) particles, or ([\d.,]+) L of ideal gas at 0 C and 1 atm\.$/,function(m,a,b,c,d){return a+" میلی‌مول، با جرم مولی "+b+" گرم بر مول. یعنی "+c+" ذره، یا "+d+" لیتر گاز ایده‌آل در صفر درجه و یک اتمسفر.";}],
+[/^That is ([\d.,eE+-]+) half-lives, so ([\d.,eE+-]+)% of the starting amount is left and ([\d.,eE+-]+) has decayed\.$/,function(m,a,b,c){return "یعنی "+a+" نیمه‌عمر؛ "+b+" درصد از مقدار اولیه باقی مانده و "+c+" واپاشیده شده.";}],
+[/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\. Above 100% usually means the product is still wet or contains an impurity\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده بالای ۱۰۰ درصد معمولاً یعنی فرآورده هنوز خیس است یا ناخالصی دارد.";}],
+[/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\. A low yield is worth explaining in the discussion: losses in transfer, an incomplete reaction or a side reaction\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده پایین را در بحث توضیح بده: هدر رفتن در انتقال، واکنش ناقص یا واکنش جانبی.";}],
+[/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی.";}],
+[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is negative, so the reaction is spontaneous in the forward direction\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG منفی است، پس واکنش در جهت رفت خودبه‌خودی است.";}],
+[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is positive, so the forward reaction is not spontaneous\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG مثبت است، پس واکنش رفت خودبه‌خودی نیست.";}],
+[/^([\d.,eE+-]+) mmol, using ([\d.,eE+-]+) g\/mol\. That is ([\d.,eE+-]+) particles, or ([\d.,eE+-]+) L of ideal gas at 0 C and 1 atm\.$/,function(m,a,b,c,d){return a+" میلی‌مول، با جرم مولی "+b+" گرم بر مول. یعنی "+c+" ذره، یا "+d+" لیتر گاز ایده‌آل در صفر درجه و یک اتمسفر.";}],
 [/^Mass of (.+) \(g\)$/,function(m,a){return "جرم "+a+" (g)";}],
-[/^Limiting reagent: (.+)\. Products: (.+)\. Left over: (.+)\.$/,function(m,a,b,c){function fl(s){return s==="none"?"هیچ":s.replace(/([\d.,]+) g of ([^,]+)/g,function(_,n,f){return faNum(n)+" گرم "+f;});}return "واکنش‌دهنده‌ی محدودکننده: "+a+". فرآورده‌ها: "+fl(b)+". باقی‌مانده: "+fl(c)+".";}],
-[/^Molar mass ([\d.,]+) g\/mol\. Percentages add up to 100%\.$/,function(m,a){return "جرم مولی "+a+" گرم بر مول. درصدها روی هم ۱۰۰ می‌شوند.";}],
-[/^Mole ratios: (.*)\. Molar mass of the empirical formula: ([\d.,]+) g\/mol\.$/,function(m,a,b){return "نسبت مول‌ها: "+a+". جرم مولی فرمول تجربی: "+b+" گرم بر مول.";}],
-[/^C1 V1 = C2 V2 with a 1:1 reaction\. ([\d.,]+) mmol of acid or base were neutralised\.$/,function(m,a){return "با رابطه‌ی C1 V1 = C2 V2 و واکنش ۱:۱، مقدار "+a+" میلی‌مول اسید یا باز خنثی شد.";}],
+[/^Limiting reagent: (.+)\. Products: (.+)\. Left over: (.+)\.$/,function(m,a,b,c){function fl(s){return s==="none"?"هیچ":s.replace(/([\d.,eE+-]+) g of ([^,]+)/g,function(_,n,f){return faNum(n)+" گرم "+f;});}return "واکنش‌دهنده‌ی محدودکننده: "+a+". فرآورده‌ها: "+fl(b)+". باقی‌مانده: "+fl(c)+".";}],
+[/^Molar mass ([\d.,eE+-]+) g\/mol\. Percentages add up to 100%\.$/,function(m,a){return "جرم مولی "+a+" گرم بر مول. درصدها روی هم ۱۰۰ می‌شوند.";}],
+[/^Mole ratios: (.*)\. Molar mass of the empirical formula: ([\d.,eE+-]+) g\/mol\.$/,function(m,a,b){return "نسبت مول‌ها: "+a+". جرم مولی فرمول تجربی: "+b+" گرم بر مول.";}],
+[/^C1 V1 = C2 V2 with a 1:1 reaction\. ([\d.,eE+-]+) mmol of acid or base were neutralised\.$/,function(m,a){return "با رابطه‌ی C1 V1 = C2 V2 و واکنش ۱:۱، مقدار "+a+" میلی‌مول اسید یا باز خنثی شد.";}],
 [/^Unknown element: (.+)$/,function(m,a){return "عنصر ناشناخته: "+a;}],
 [/^Unexpected character: (.+)$/,function(m,a){return "نویسه‌ی غیرمنتظره: "+a;}],
 [/^g of (.+)$/,function(m,a){return "گرم "+a;}],
-[/^([\d.,]+) (.*) equals ([\d.,]+) (.*)\.$/,function(m,a,b,c,d){return a+" "+b+" برابر است با "+c+" "+d+".";}]
+[/^([\d.,eE+-]+) (.*) equals ([\d.,eE+-]+) (.*)\.$/,function(m,a,b,c,d){return a+" "+b+" برابر است با "+c+" "+d+".";}]
 ];
 var lang="en",btn=document.getElementById("lang-btn"),SKIP={SCRIPT:1,STYLE:1},MEM=new WeakMap();
 function faNum(s){return s.replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}
@@ -1579,7 +1767,7 @@ function tr(s){var t=s.trim();if(!t)return null;if(Object.prototype.hasOwnProper
 function doText(node){var v=node.nodeValue;if(!v)return;if(lang==="en"){var rec=MEM.get(node);if(rec&&v.trim()===rec.fa){node.nodeValue=v.replace(rec.fa,rec.en);}return;}var out=tr(v);if(out===null)return;var lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0],fa=faNum(out);MEM.set(node,{en:v.trim(),fa:fa});node.nodeValue=lead+fa+tail;}
 function doAttr(el){["placeholder","title","aria-label"].forEach(function(a){var v=el.getAttribute(a);if(!v)return;if(lang==="en"){var o=el.getAttribute("data-en-"+a);if(o!==null&&v===el.getAttribute("data-fa-"+a))el.setAttribute(a,o);return;}var out=tr(v);if(out===null)return;el.setAttribute("data-en-"+a,v);el.setAttribute("data-fa-"+a,faNum(out));el.setAttribute(a,faNum(out));});}
 function walk(root){if(root.nodeType===3){doText(root);return;}if(root.nodeType!==1)return;if(SKIP[root.tagName])return;if(root.hasAttribute&&root.hasAttribute("data-nolang"))return;doAttr(root);var kids=root.childNodes;for(var i=0;i<kids.length;i++)walk(kids[i]);}
-function setLang(l){lang=l;var fa=(l==="fa");document.documentElement.lang=fa?"fa":"en";document.documentElement.dir=fa?"rtl":"ltr";document.title=fa?"ابزارهای شیمی: ۱۶ ماشین‌حساب رایگان (جرم مولی، pH، رقت، قانون گازها)":"Chem Tools: 16 Free Chemistry Calculators (Molar Mass, pH, Dilution, Gas Laws)";if(btn)btn.textContent=fa?"English":"فارسی";walk(document.body);try{localStorage.setItem("chemtools-lang",l);}catch(e){}}
+function setLang(l){lang=l;var fa=(l==="fa");document.documentElement.lang=fa?"fa":"en";document.documentElement.dir=fa?"rtl":"ltr";document.title=fa?"ابزارهای شیمی: ۲۴ ماشین‌حساب رایگان (جرم مولی، pH، رقت، قانون گازها)":"Chem Tools: 24 Free Chemistry Calculators (Molar Mass, pH, Dilution, Gas Laws)";if(btn)btn.textContent=fa?"English":"فارسی";walk(document.body);try{localStorage.setItem("chemtools-lang",l);}catch(e){}}
 if(btn)btn.addEventListener("click",function(){setLang(lang==="fa"?"en":"fa");});
 var saved="en";try{saved=localStorage.getItem("chemtools-lang")||"en";}catch(e){}
 if(saved==="fa")setLang("fa");
