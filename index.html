@@ -116,10 +116,11 @@ h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:3rem 0 1rem}
     <a href="#titration">Titration</a>
   </nav>
   <div class="row"><button type="button" class="ghost" id="share-btn">Share this page</button><button type="button" class="ghost" id="lang-btn" data-nolang>فارسی</button></div>
+<div class="toolbar">...</div>
 </header>
 
 <main class="wrap">
-
+<p class="no-results" id="no-results">No calculator matches your search.</p>
   <section class="card" id="molar-mass">
     <h2>Molar mass calculator</h2>
     <p class="sub">Type a formula the way you would write it. Parentheses, brackets and hydrates are supported.</p>
@@ -478,7 +479,7 @@ O 53.3</textarea>
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
-
+<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
 <script>
 (function(){
   "use strict";
@@ -915,6 +916,45 @@ O 53.3</textarea>
     }
     return out;
   }
+
+  function buildLimMasses(){
+    var box = $("lim-masses");
+    var eq = $("lim-eq").value;
+    var parts = eq.split(/->|=>|→|=/);
+    var left = [];
+    if(parts.length === 2){
+      try{ left = parseSide(parts[0]); }catch(err){ left = []; }
+    }
+
+    var old = {};
+    var ins = box.querySelectorAll("input");
+    for(var i = 0; i < ins.length; i++){
+      old[ins[i].getAttribute("data-formula")] = ins[i].value;
+    }
+
+    box.innerHTML = "";
+    for(var j = 0; j < left.length; j++){
+      var f = left[j].formula;
+      var wrap = document.createElement("div");
+      var lab = document.createElement("label");
+      var id = "lim-m-" + j;
+      lab.setAttribute("for", id);
+      lab.textContent = "Mass of " + f + " (g)";
+      var inp = document.createElement("input");
+      inp.id = id;
+      inp.type = "number";
+      inp.step = "any";
+      inp.min = "0";
+      inp.setAttribute("data-formula", f);
+      inp.value = (f in old) ? old[f] : (j === 0 ? "4" : (j === 1 ? "32" : "1"));
+      wrap.appendChild(lab);
+      wrap.appendChild(inp);
+      box.appendChild(wrap);
+    }
+  }
+
+  $("lim-eq").addEventListener("input", buildLimMasses);
+
   $("lim-form").addEventListener("submit", function(e){
     e.preventDefault();
     var eq = $("lim-eq").value;
@@ -922,59 +962,101 @@ O 53.3</textarea>
     if(parts.length !== 2){
       fail("lim-value", "lim-note", "Write the equation with an arrow, for example 2H2 + O2 -> 2H2O.", "lim-unit");
       $("lim-table").hidden = true;
+      $("lim-prod-table").hidden = true;
       return;
     }
+
     var left, right;
     try{
       left = parseSide(parts[0]);
       right = parseSide(parts[1]);
-      if(left.length < 2){ throw new Error("Need two reactants on the left side."); }
-      if(!right.length){ throw new Error("No product on the right side."); }
-    } catch(err){
+      if(!left.length) throw new Error("No reactants on the left side.");
+      if(!right.length) throw new Error("No product on the right side.");
+    }catch(err){
       fail("lim-value", "lim-note", err.message, "lim-unit");
       $("lim-table").hidden = true;
+      $("lim-prod-table").hidden = true;
       return;
     }
-    var masses = [val("lim-m1"), val("lim-m2")];
-    if(!isFinite(masses[0]) || !isFinite(masses[1]) || masses[0] < 0 || masses[1] < 0){
-      fail("lim-value", "lim-note", "Give a mass for both reactants.", "lim-unit");
-      $("lim-table").hidden = true;
-      return;
+
+    var inputs = $("lim-masses").querySelectorAll("input");
+    if(inputs.length !== left.length){
+      buildLimMasses();
+      inputs = $("lim-masses").querySelectorAll("input");
     }
+
+    var masses = [];
+    for(var i = 0; i < left.length; i++){
+      var mv = inputs[i] ? parseFloat(inputs[i].value) : NaN;
+      if(!isFinite(mv) || mv < 0){
+        fail("lim-value", "lim-note", "Give a mass for every reactant.", "lim-unit");
+        $("lim-table").hidden = true;
+        $("lim-prod-table").hidden = true;
+        return;
+      }
+      masses.push(mv);
+    }
+
     try{
       var rows = [], limiting = null, minRatio = Infinity;
-      for(var i = 0; i < 2; i++){
-        var mw = molarMass(left[i].formula).mass;
-        var moles = masses[i] / mw;
-        var ratio = moles / left[i].coef;
-        rows.push({formula: left[i].formula, moles: moles, ratio: ratio});
-        if(ratio < minRatio){ minRatio = ratio; limiting = i; }
+
+      for(var k = 0; k < left.length; k++){
+        var mw = molarMass(left[k].formula).mass;
+        var moles = masses[k] / mw;
+        var ratio = moles / left[k].coef;
+        rows.push({formula: left[k].formula, moles: moles, ratio: ratio, coef: left[k].coef, mw: mw});
+        if(ratio < minRatio){ minRatio = ratio; limiting = k; }
       }
-      var product = right[0];
-      var pmw = molarMass(product.formula).mass;
-      var productMoles = minRatio * product.coef;
-      var productMass = productMoles * pmw;
+
       var tbody = $("lim-table").querySelector("tbody");
       tbody.innerHTML = "";
-      for(var j = 0; j < rows.length; j++){
+      for(var r = 0; r < rows.length; r++){
         var tr = document.createElement("tr");
-        tr.innerHTML = "<td>" + rows[j].formula + "</td><td class='n'>" + num(rows[j].moles, 6) +
-          "</td><td class='n'>" + num(rows[j].ratio, 6) + "</td><td>" +
-          (j === limiting ? "limiting" : "in excess") + "</td>";
+        tr.innerHTML = "<td>" + rows[r].formula + "</td><td class='n'>" + num(rows[r].moles, 6) +
+          "</td><td class='n'>" + num(rows[r].ratio, 6) + "</td><td>" +
+          (r === limiting ? "limiting" : "in excess") + "</td>";
         tbody.appendChild(tr);
       }
       $("lim-table").hidden = false;
-      var n = say("lim-value", "lim-note", num(productMass, 6), "lim-unit", "g of " + product.formula);
-      var excess = rows[1 - limiting];
-      var excessLeft = (excess.moles - minRatio * left[1 - limiting].coef) * molarMass(excess.formula).mass;
-      n.textContent = "The limiting reagent is " + rows[limiting].formula + ". That gives " +
-        num(productMoles, 6) + " mol of " + product.formula + ", and " + num(excessLeft, 6) +
-        " g of " + excess.formula + " is left over.";
-    } catch(err){
+
+      var prodRows = [], prodParts = [];
+      for(var p = 0; p < right.length; p++){
+        var pmw = molarMass(right[p].formula).mass;
+        var pmoles = minRatio * right[p].coef;
+        var pmass = pmoles * pmw;
+        prodRows.push({formula: right[p].formula, moles: pmoles, mass: pmass});
+        prodParts.push(num(pmass, 6) + " g of " + right[p].formula);
+      }
+
+      var ptbody = $("lim-prod-table").querySelector("tbody");
+      ptbody.innerHTML = "";
+      for(var q = 0; q < prodRows.length; q++){
+        var ptr = document.createElement("tr");
+        ptr.innerHTML = "<td>" + prodRows[q].formula + "</td><td class='n'>" + num(prodRows[q].moles, 6) +
+          "</td><td class='n'>" + num(prodRows[q].mass, 6) + "</td>";
+        ptbody.appendChild(ptr);
+      }
+      $("lim-prod-table").hidden = false;
+
+      var excessParts = [];
+      for(var x = 0; x < rows.length; x++){
+        if(x === limiting) continue;
+        var leftOver = (rows[x].moles - minRatio * rows[x].coef) * rows[x].mw;
+        if(leftOver > 1e-12) excessParts.push(num(leftOver, 6) + " g of " + rows[x].formula);
+      }
+
+      var n = say("lim-value", "lim-note", num(prodRows[0].mass, 6), "lim-unit", "g of " + prodRows[0].formula);
+      var msg = "Limiting reagent: " + rows[limiting].formula + ". Products: " + prodParts.join(", ") + ".";
+      msg += " Left over: " + (excessParts.length ? excessParts.join(", ") : "none") + ".";
+      n.textContent = msg;
+    }catch(err){
       fail("lim-value", "lim-note", err.message, "lim-unit");
       $("lim-table").hidden = true;
+      $("lim-prod-table").hidden = true;
     }
   });
+
+  buildLimMasses();
 
   /* ---------- 14. percent composition ---------- */
   $("pc-form").addEventListener("submit", function(e){
