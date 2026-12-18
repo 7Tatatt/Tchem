@@ -99,7 +99,7 @@ body.filtering .guides,body.filtering .faq,body.filtering h2.sec{display:none}
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How do you calculate molar mass from a chemical formula?","acceptedAnswer":{"@type":"Answer","text":"Multiply the standard atomic weight of each element by the number of its atoms in the formula and add the results. Parentheses multiply everything inside them, and a hydrate written with a middle dot adds the water of crystallisation."}},
 {"@type":"Question","name":"What is the difference between molarity and molality?","acceptedAnswer":{"@type":"Answer","text":"Molarity is moles of solute per litre of solution and changes slightly with temperature. Molality is moles of solute per kilogram of solvent and does not."}},
-{"@type":"Question","name":"Does the pH calculator work for weak acids?","acceptedAnswer":{"@type":"Answer","text":"No. It assumes complete dissociation, which is only true for strong acids and bases. For a weak acid or a buffer, use the buffer calculator with the pKa."}},
+{"@type":"Question","name":"Does the pH calculator work for weak acids?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose weak acid or weak base, enter Ka or Kb, and the equilibrium is solved exactly. For a buffer, use the buffer calculator with the pKa."}},
 {"@type":"Question","name":"Is anything sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation runs in your browser and nothing you type leaves the page."}}]}
 </script>
 </head>
@@ -126,6 +126,9 @@ body.filtering .guides,body.filtering .faq,body.filtering h2.sec{display:none}
     <a href="#percent-comp">Percent composition</a>
     <a href="#empirical">Empirical formula</a>
     <a href="#titration">Titration</a>
+    <a href="#antoine">Vapor pressure</a>
+    <a href="#lmtd">Heat exchanger LMTD</a>
+    <a href="#reynolds">Reynolds number</a>
   </nav>
   <div class="row"><button type="button" class="ghost" id="share-btn">Share this page</button><button type="button" class="ghost" id="lang-btn" data-nolang>فارسی</button></div>
   <div class="toolbar">
@@ -436,12 +439,13 @@ O 53.3</textarea>
 
   <section class="card" id="titration">
     <h2>Acid-base titration calculator</h2>
-    <p class="sub">Find the unknown concentration from the volume of titrant that reached the endpoint. The acid and base react one to one, so the stoichiometry is 1:1.</p>
+    <p class="sub">Find the unknown concentration from the volume of titrant that reached the endpoint. Set the mole ratio for reactions that are not one to one, for example 2 when the known solution is H2SO4 and the unknown is NaOH.</p>
     <form id="tit-form" autocomplete="off">
       <div class="grid">
         <div><label for="tit-ca">Known concentration (M)</label><input id="tit-ca" type="number" step="any" min="0" value="0.1"></div>
         <div><label for="tit-va">Volume of known solution (mL)</label><input id="tit-va" type="number" step="any" min="0" value="25"></div>
         <div><label for="tit-vb">Volume of unknown solution (mL)</label><input id="tit-vb" type="number" step="any" min="0" value="20"></div>
+        <div><label for="tit-n">Moles of unknown per mole of known</label><input id="tit-n" type="number" step="any" min="0" value="1"></div>
       </div>
       <div class="row"><button type="submit">Calculate</button></div>
     </form>
@@ -449,6 +453,53 @@ O 53.3</textarea>
       <div><span class="big" id="tit-value">-</span><span class="unit">M unknown</span></div>
       <p class="note" id="tit-note"></p>
     </div>
+  </section>
+
+  <section class="card" id="antoine">
+    <h2>Vapor pressure (Antoine)</h2>
+    <p class="sub">log10 P = A - B / (C + T), with P in mmHg and T in Celsius. Pick a compound or type your own constants.</p>
+    <form id="ant-form" autocomplete="off">
+      <div class="grid">
+        <div><label for="ant-sub">Compound</label><select id="ant-sub"><option value="water">Water</option><option value="ethanol">Ethanol</option><option value="benzene">Benzene</option><option value="acetone">Acetone</option><option value="methanol">Methanol</option><option value="custom">Custom</option></select></div>
+        <div><label for="ant-a">A</label><input id="ant-a" type="number" step="any" value="8.07131"></div>
+        <div><label for="ant-b">B</label><input id="ant-b" type="number" step="any" value="1730.63"></div>
+        <div><label for="ant-c">C</label><input id="ant-c" type="number" step="any" value="233.426"></div>
+        <div><label for="ant-t">Temperature (C)</label><input id="ant-t" type="number" step="any" value="100"></div>
+      </div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span class="big" id="ant-value">-</span><span class="unit" id="ant-unit"></span></div><p class="note" id="ant-note"></p></div>
+  </section>
+
+  <section class="card" id="lmtd">
+    <h2>Heat exchanger LMTD</h2>
+    <p class="sub">Log mean temperature difference for a counter-current or co-current heat exchanger.</p>
+    <form id="lm-form" autocomplete="off">
+      <div class="grid">
+        <div><label for="lm-mode">Flow arrangement</label><select id="lm-mode"><option value="counter">Counter-current</option><option value="par">Co-current</option></select></div>
+        <div><label for="lm-hi">Hot in (C)</label><input id="lm-hi" type="number" step="any" value="150"></div>
+        <div><label for="lm-ho">Hot out (C)</label><input id="lm-ho" type="number" step="any" value="90"></div>
+        <div><label for="lm-ci">Cold in (C)</label><input id="lm-ci" type="number" step="any" value="30"></div>
+        <div><label for="lm-co">Cold out (C)</label><input id="lm-co" type="number" step="any" value="70"></div>
+      </div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span class="big" id="lm-value">-</span><span class="unit" id="lm-unit"></span></div><p class="note" id="lm-note"></p></div>
+  </section>
+
+  <section class="card" id="reynolds">
+    <h2>Reynolds number</h2>
+    <p class="sub">Re = density x velocity x diameter / viscosity, for flow in a pipe.</p>
+    <form id="re-form" autocomplete="off">
+      <div class="grid">
+        <div><label for="re-rho">Density (kg/m3)</label><input id="re-rho" type="number" step="any" min="0" value="1000"></div>
+        <div><label for="re-v">Velocity (m/s)</label><input id="re-v" type="number" step="any" min="0" value="1"></div>
+        <div><label for="re-d">Pipe diameter (m)</label><input id="re-d" type="number" step="any" min="0" value="0.05"></div>
+        <div><label for="re-mu">Viscosity (Pa s)</label><input id="re-mu" type="number" step="any" min="0" value="0.001"></div>
+      </div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite"><div><span class="big" id="re-value">-</span><span class="unit">Re</span></div><p class="note" id="re-note"></p></div>
   </section>
 
   <h2 class="sec">How these calculators work</h2>
@@ -479,7 +530,7 @@ O 53.3</textarea>
     </details>
     <details>
       <summary>Does the pH calculator work for weak acids?</summary>
-      <p>No. It assumes complete dissociation, which only holds for strong acids and bases. For a weak acid, or for a solution of a weak acid with its conjugate base, use the buffer calculator with the pKa of the acid.</p>
+      <p>Yes. Choose weak acid or weak base, enter Ka or Kb, and the equilibrium is solved exactly. For a weak acid together with its conjugate base, use the buffer calculator with the pKa of the acid.</p>
     </details>
     <details>
       <summary>What is the difference between molarity and molality?</summary>
@@ -520,7 +571,7 @@ O 53.3</textarea>
   Sb:121.76,Te:127.6,I:126.9,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
   Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.5,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
   Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,
-  Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,U:238.03};
+  Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,U:238.03,Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,Md:258,No:259,Lr:266,Rf:267,Db:268,Sg:269,Bh:270,Hs:277,Mt:278,Ds:281,Rg:282,Cn:285,Nh:286,Fl:289,Mc:290,Lv:293,Ts:294,Og:294};
 
   var NA = 6.02214076e23;
 
@@ -701,10 +752,11 @@ O 53.3</textarea>
     var h, oh, extra = "";
     var weak = (mode === "wa" || mode === "wb");
 
-    if(mode === "h" || mode === "sa1"){ h = c; }
-    else if(mode === "sa2"){ h = 2 * c; }
-    else if(mode === "sb1"){ oh = c; }
-    else if(mode === "sb2"){ oh = 2 * c; }
+    if(mode === "h"){ h = c; }
+    else if(mode === "sa1"){ h = (c + Math.sqrt(c*c + 4e-14)) / 2; }
+    else if(mode === "sa2"){ h = (2*c + Math.sqrt(4*c*c + 4e-14)) / 2; }
+    else if(mode === "sb1"){ oh = (c + Math.sqrt(c*c + 4e-14)) / 2; }
+    else if(mode === "sb2"){ oh = (2*c + Math.sqrt(4*c*c + 4e-14)) / 2; }
     else {
       var k = val("ph-ka");
       if(!isFinite(k) || k <= 0){
@@ -1195,9 +1247,44 @@ O 53.3</textarea>
       fail("tit-value", "tit-note", "Volumes must be above zero and the concentration a number.");
       return;
     }
-    var cb = ca * va / vb;
+    var nr = val("tit-n"); if(!isFinite(nr) || nr <= 0) nr = 1;
+    var cb = nr * ca * va / vb;
     var n = say("tit-value", "tit-note", num(cb, 6));
-    n.textContent = "C1 V1 = C2 V2 with a 1:1 reaction. " + num(ca * va, 6) + " mmol of acid or base were neutralised.";
+    n.textContent = nr !== 1 ? "C2 V2 = n C1 V1, with n the mole ratio you entered." : "C1 V1 = C2 V2 with a 1:1 reaction. " + num(ca * va, 6) + " mmol of acid or base were neutralised.";
+  });
+
+  /* ---------- 17. Antoine ---------- */
+  var ANT = {water:[8.07131,1730.63,233.426],ethanol:[8.20417,1642.89,230.3],benzene:[6.90565,1211.033,220.79],acetone:[7.11714,1210.595,229.664],methanol:[8.08097,1582.271,239.726]};
+  $("ant-sub").addEventListener("change", function(){
+    var p = ANT[this.value];
+    if(p){ $("ant-a").value = p[0]; $("ant-b").value = p[1]; $("ant-c").value = p[2]; }
+  });
+  $("ant-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var A = val("ant-a"), B = val("ant-b"), C = val("ant-c"), T = val("ant-t");
+    if(![A,B,C,T].every(isFinite) || C + T === 0){ fail("ant-value","ant-note","Fill in A, B, C and the temperature.","ant-unit"); return; }
+    var n = say("ant-value","ant-note",num(Math.pow(10, A - B / (C + T)), 6),"ant-unit","mmHg");
+    n.textContent = "Antoine constants are valid only inside their own temperature range.";
+  });
+  /* ---------- 18. LMTD ---------- */
+  $("lm-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = val("lm-hi"), b = val("lm-ho"), c = val("lm-ci"), d = val("lm-co"), par = $("lm-mode").value === "par";
+    if(![a,b,c,d].every(isFinite)){ fail("lm-value","lm-note","Fill in all four temperatures.","lm-unit"); return; }
+    var d1 = par ? a - c : a - d, d2 = par ? b - d : b - c;
+    if(d1 <= 0 || d2 <= 0){ fail("lm-value","lm-note","Both end temperature differences must be above zero.","lm-unit"); return; }
+    var L = Math.abs(d1 - d2) < 1e-9 ? d1 : (d1 - d2) / Math.log(d1 / d2);
+    var n = say("lm-value","lm-note",num(L,6),"lm-unit","K");
+    n.textContent = "LMTD = (dT1 - dT2) / ln(dT1 / dT2).";
+  });
+  /* ---------- 19. Reynolds ---------- */
+  $("re-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var r = val("re-rho"), v = val("re-v"), D = val("re-d"), mu = val("re-mu");
+    if(![r,v,D,mu].every(isFinite) || r <= 0 || v <= 0 || D <= 0 || mu <= 0){ fail("re-value","re-note","All four values must be above zero."); return; }
+    var Re = r * v * D / mu;
+    var n = say("re-value","re-note",num(Re,6));
+    n.textContent = Re < 2300 ? "Laminar flow (Re below 2300)." : (Re > 4000 ? "Turbulent flow (Re above 4000)." : "Transitional flow (Re between 2300 and 4000).");
   });
 
   /* ---------- share ---------- */
@@ -1333,7 +1420,7 @@ var FA={
 "Enter the mass of each element in the sample, one per line as element and grams, for example O 53.3. The simplest whole-number ratio is found for you.":"جرم هر عنصر در نمونه را وارد کن، هر خط یک عنصر و جرمش، مثلاً O 53.3. ساده‌ترین نسبت عدد صحیح پیدا می‌شود.",
 "Element and mass (g)":"عنصر و جرم (g)",
 "Acid-base titration calculator":"ماشین‌حساب تیتراسیون اسید و باز",
-"Find the unknown concentration from the volume of titrant that reached the endpoint. The acid and base react one to one, so the stoichiometry is 1:1.":"غلظت مجهول را از حجم تیترانتی که به نقطه‌ی پایانی رسیده پیدا کن. اسید و باز یک‌به‌یک واکنش می‌دهند، پس استوکیومتری ۱:۱ است.",
+"Find the unknown concentration from the volume of titrant that reached the endpoint. Set the mole ratio for reactions that are not one to one, for example 2 when the known solution is H2SO4 and the unknown is NaOH.":"غلظت مجهول را از حجم تیترانتی که به نقطه‌ی پایانی رسیده پیدا کن. برای واکنش‌هایی که یک‌به‌یک نیستند نسبت مولی را تنظیم کن، مثلاً ۲ وقتی محلول معلوم H2SO4 و مجهول NaOH است.",
 "Known concentration (M)":"غلظت معلوم (M)",
 "Volume of known solution (mL)":"حجم محلول معلوم (mL)",
 "Volume of unknown solution (mL)":"حجم محلول مجهول (mL)",
@@ -1350,7 +1437,7 @@ var FA={
 "Which formulas does the molar mass calculator understand?":"ماشین‌حساب جرم مولی چه فرمول‌هایی را می‌فهمد؟",
 "Element symbols with counts, nested parentheses and brackets, and hydrates written with a middle dot, for example CuSO4·5H2O or (NH4)2Cr2O7. Charges and reaction arrows are not part of a formula and are ignored.":"نماد عنصرها با تعدادشان، پرانتز و براکت تودرتو، و هیدرات‌هایی که با نقطه‌ی وسط نوشته می‌شوند، مثل CuSO4·5H2O یا (NH4)2Cr2O7. بار و فلش واکنش جزو فرمول نیست و نادیده گرفته می‌شود.",
 "Does the pH calculator work for weak acids?":"ماشین‌حساب pH برای اسید ضعیف هم کار می‌کند؟",
-"No. It assumes complete dissociation, which only holds for strong acids and bases. For a weak acid, or for a solution of a weak acid with its conjugate base, use the buffer calculator with the pKa of the acid.":"نه. تفکیک کامل را فرض می‌کند که فقط برای اسیدها و بازهای قوی درست است. برای اسید ضعیف یا محلول اسید ضعیف با باز مزدوجش، از ماشین‌حساب بافر با pKa اسید استفاده کن.",
+"Yes. Choose weak acid or weak base, enter Ka or Kb, and the equilibrium is solved exactly. For a weak acid together with its conjugate base, use the buffer calculator with the pKa of the acid.":"بله. اسید ضعیف یا باز ضعیف را انتخاب کن و Ka یا Kb را وارد کن تا تعادل دقیق حل شود. برای اسید ضعیف همراه با باز مزدوجش، از ماشین‌حساب بافر با pKa اسید استفاده کن.",
 "What is the difference between molarity and molality?":"فرق مولاریته و مولالیته چیست؟",
 "Molarity is moles of solute per litre of solution and shifts a little when the solution warms up and expands. Molality is moles of solute per kilogram of solvent and does not depend on temperature, which is why it is used for boiling point and freezing point work.":"مولاریته مول حل‌شونده در لیتر محلول است و با گرم شدن و انبساط کمی تغییر می‌کند. مولالیته مول حل‌شونده در کیلوگرم حلال است و به دما بستگی ندارد؛ برای همین در محاسبه‌ی نقطه‌ی جوش و انجماد استفاده می‌شود.",
 "Can I use these results in a lab report?":"می‌شود از این نتایج در گزارش آزمایشگاه استفاده کرد؟",
@@ -1415,7 +1502,43 @@ var FA={
 "Link copied":"لینک کپی شد",
 "Copy the address bar":"آدرس را از نوار مرورگر کپی کن",
 "<strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.":"<strong>Chem Tools</strong> ساخته‌ی طاها باغیانی. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و کار آزمایشگاهی.",
-"Telegram: <a href=\"https://t.me/Tahabaghiani\" rel=\"me noopener\">@Tahabaghiani</a>":"تلگرام: <a href=\"https://t.me/Tahabaghiani\" rel=\"me noopener\">@Tahabaghiani</a>"
+"Telegram: <a href=\"https://t.me/Tahabaghiani\" rel=\"me noopener\">@Tahabaghiani</a>":"تلگرام: <a href=\"https://t.me/Tahabaghiani\" rel=\"me noopener\">@Tahabaghiani</a>",
+"Vapor pressure":"فشار بخار",
+"Heat exchanger LMTD":"LMTD مبدل حرارتی",
+"Reynolds number":"عدد رینولدز",
+"Vapor pressure (Antoine)":"فشار بخار (آنتوان)",
+"log10 P = A - B / (C + T), with P in mmHg and T in Celsius. Pick a compound or type your own constants.":"log10 P = A - B / (C + T) که P بر حسب mmHg و T بر حسب سلسیوس است. یک ماده انتخاب کن یا ثابت‌های خودت را وارد کن.",
+"Compound":"ماده",
+"Water":"آب",
+"Ethanol":"اتانول",
+"Benzene":"بنزن",
+"Acetone":"استون",
+"Methanol":"متانول",
+"Custom":"دلخواه",
+"Fill in A, B, C and the temperature.":"A، B، C و دما را وارد کن.",
+"Antoine constants are valid only inside their own temperature range.":"ثابت‌های آنتوان فقط در بازه‌ی دمایی خودشان معتبرند.",
+"Log mean temperature difference for a counter-current or co-current heat exchanger.":"میانگین لگاریتمی اختلاف دما برای مبدل حرارتی هم‌جهت یا غیرهم‌جهت (ناهمسو).",
+"Flow arrangement":"آرایش جریان",
+"Counter-current":"غیرهم‌جهت (ناهمسو)",
+"Co-current":"هم‌جهت (همسو)",
+"Hot in (C)":"ورودی گرم (C)",
+"Hot out (C)":"خروجی گرم (C)",
+"Cold in (C)":"ورودی سرد (C)",
+"Cold out (C)":"خروجی سرد (C)",
+"Fill in all four temperatures.":"هر چهار دما را وارد کن.",
+"Both end temperature differences must be above zero.":"اختلاف دما در هر دو سر مبدل باید بزرگ‌تر از صفر باشد.",
+"LMTD = (dT1 - dT2) / ln(dT1 / dT2).":"LMTD = (dT1 - dT2) / ln(dT1 / dT2).",
+"Re = density x velocity x diameter / viscosity, for flow in a pipe.":"Re = چگالی × سرعت × قطر ÷ گران‌روی، برای جریان در لوله.",
+"Density (kg/m3)":"چگالی (kg/m3)",
+"Velocity (m/s)":"سرعت (m/s)",
+"Pipe diameter (m)":"قطر لوله (m)",
+"Viscosity (Pa s)":"گران‌روی (Pa s)",
+"All four values must be above zero.":"هر چهار مقدار باید بزرگ‌تر از صفر باشند.",
+"Laminar flow (Re below 2300).":"جریان آرام (Re کمتر از ۲۳۰۰).",
+"Turbulent flow (Re above 4000).":"جریان آشفته (Re بیشتر از ۴۰۰۰).",
+"Transitional flow (Re between 2300 and 4000).":"جریان گذرا (Re بین ۲۳۰۰ و ۴۰۰۰).",
+"Moles of unknown per mole of known":"مول مجهول به ازای هر مول معلوم",
+"C2 V2 = n C1 V1, with n the mole ratio you entered.":"C2 V2 = n C1 V1 که n همان نسبت مولی واردشده است."
 };
 var RULES=[
 [/^Molar mass of (.+)\.$/,function(m,a){return "جرم مولی "+a+".";}],
