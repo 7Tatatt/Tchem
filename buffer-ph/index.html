@@ -15,7 +15,21 @@
       <div><span class="big" id="buf-value">-</span><span class="unit">pH</span></div>
       <p class="note" id="buf-note"></p>
     </div>
-  </section></main><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
+  </section></main>
+<section class="wrap">
+<h2 class="sec">How this calculator works</h2>
+<div class="guides">
+<article><h3>Henderson-Hasselbalch</h3><p>pH = pKa + log([A-]/[HA]). Enter the pKa of the acid, the concentration of the conjugate base and of the weak acid.</p></article>
+<article><h3>When the approximation holds</h3><p>The formula is good when both components are within about a factor of ten of each other and the concentrations are well above Ka. Outside that, solve the equilibrium exactly.</p></article>
+<article><h3>Capacity</h3><p>A buffer works best near its pKa, where the ratio is close to 1. The total concentration sets how much acid or base it can absorb before the pH moves.</p></article>
+</div>
+<h2 class="sec">Common questions</h2>
+<div class="faq">
+<details><summary>I have a weak base, what do I enter?</summary><p>Use the pKa of its conjugate acid, which is 14 minus the pKb at 25 C, and put the base as [A-].</p></details>
+<details><summary>Can I use a pKa from a table?</summary><p>Yes, values at 25 C are fine for room-temperature work; they shift a little with temperature.</p></details>
+<details><summary>Why does my measured pH differ?</summary><p>Activity, ionic strength and temperature. Add salt and the pH moves even when the ratio does not.</p></details>
+</div>
+</section><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
   <div class="wrap">
     <p style="margin:0 0 .5rem"><strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.</p>
     <p style="margin:0 0 .5rem" data-nolang><span lang="fa" dir="rtl">ساخته‌ی <strong>طاها باغیانی</strong>. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و آزمایشگاه‌ها.</span></p>
@@ -23,9 +37,6 @@
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
-
-<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
-
 
 <button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
 <script>window.__LANG="en";</script><script src="/assets/app.js"></script></body></html>

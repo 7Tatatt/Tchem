@@ -8,7 +8,21 @@
       <div class="row"><button type="submit">Calculate</button></div>
     </form>
     <div class="result" aria-live="polite"><div><span>Vapor fraction V/F</span> <span class="big" id="fl-v">-</span></div><div><span>Liquid mole fraction of A</span> <span class="big" id="fl-x">-</span></div><div><span>Vapor mole fraction of A</span> <span class="big" id="fl-y">-</span></div><p class="note" id="fl-note"></p></div>
-  </section></main><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
+  </section></main>
+<section class="wrap">
+<h2 class="sec">How this calculator works</h2>
+<div class="guides">
+<article><h3>Isothermal flash</h3><p>A feed at a given temperature and pressure splits into vapor and liquid. The vapor fraction and both compositions come from the Rachford-Rice equation.</p></article>
+<article><h3>What you enter</h3><p>Two compounds, the feed mole fraction of A, the temperature and the pressure. Vapor pressures come from Antoine constants.</p></article>
+<article><h3>Reading the result</h3><p>A vapor fraction of 0 means subcooled liquid, 1 means superheated vapor. In between, both phases exist and the compositions differ.</p></article>
+</div>
+<h2 class="sec">Common questions</h2>
+<div class="faq">
+<details><summary>Why does it say subcooled liquid?</summary><p>At that temperature and pressure the mixture is below its bubble point, so no vapor forms.</p></details>
+<details><summary>Is it the same as a distillation column?</summary><p>No, a flash is one equilibrium stage. A column is many stages in series.</p></details>
+<details><summary>Does it work for a non-ideal pair?</summary><p>No, Raoult law is assumed. For ethanol and water the real split is different.</p></details>
+</div>
+</section><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
   <div class="wrap">
     <p style="margin:0 0 .5rem"><strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.</p>
     <p style="margin:0 0 .5rem" data-nolang><span lang="fa" dir="rtl">ساخته‌ی <strong>طاها باغیانی</strong>. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و آزمایشگاه‌ها.</span></p>
@@ -16,9 +30,6 @@
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
-
-<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
-
 
 <button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
 <script>window.__LANG="en";</script><script src="/assets/app.js"></script></body></html>

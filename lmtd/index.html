@@ -14,7 +14,21 @@
       <div class="row"><button type="submit">Calculate</button></div>
     </form>
     <div class="result" aria-live="polite"><div><span class="big" id="lm-value">-</span><span class="unit" id="lm-unit"></span></div><p class="note" id="lm-note"></p></div>
-  </section></main><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
+  </section></main>
+<section class="wrap">
+<h2 class="sec">How this calculator works</h2>
+<div class="guides">
+<article><h3>Log mean temperature difference</h3><p>LMTD = (dT1 - dT2) / ln(dT1 / dT2), where dT1 and dT2 are the temperature differences at the two ends of the exchanger.</p></article>
+<article><h3>Counter-current or co-current</h3><p>In counter-current flow the hot outlet faces the cold inlet, which gives the larger driving force. Choose the arrangement to match your exchanger.</p></article>
+<article><h3>When the ends are equal</h3><p>If dT1 equals dT2 the log mean is that same value; the calculator handles it without dividing by zero.</p></article>
+</div>
+<h2 class="sec">Common questions</h2>
+<div class="faq">
+<details><summary>Which end is dT1?</summary><p>Either one, the formula is symmetric. Just keep hot and cold at the same end together.</p></details>
+<details><summary>Does it include the overall heat transfer coefficient?</summary><p>No, LMTD is only the temperature part. Q = U A LMTD is the next step.</p></details>
+<details><summary>Why is my LMTD negative?</summary><p>The hot stream must be hotter than the cold at both ends. Check the inlets and outlets.</p></details>
+</div>
+</section><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/ph/">pH</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
   <div class="wrap">
     <p style="margin:0 0 .5rem"><strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.</p>
     <p style="margin:0 0 .5rem" data-nolang><span lang="fa" dir="rtl">ساخته‌ی <strong>طاها باغیانی</strong>. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و آزمایشگاه‌ها.</span></p>
@@ -22,9 +36,6 @@
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
-
-<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
-
 
 <button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
 <script>window.__LANG="en";</script><script src="/assets/app.js"></script></body></html>

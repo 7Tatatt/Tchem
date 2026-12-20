@@ -29,7 +29,21 @@
       <div><span class="big" id="ph-value">-</span><span class="unit">pH</span></div>
       <p class="note" id="ph-note"></p>
     </div>
-  </section></main><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
+  </section></main>
+<section class="wrap">
+<h2 class="sec">How this calculator works</h2>
+<div class="guides">
+<article><h3>Strong or weak</h3><p>A strong acid or base is assumed to dissociate completely, so pH comes straight from the concentration. A weak one needs its Ka or Kb and the equilibrium is solved exactly.</p></article>
+<article><h3>Buffers are a separate tool</h3><p>A mixture of a weak acid and its conjugate base is a buffer. Use the buffer calculator with the pKa, not this one.</p></article>
+<article><h3>Temperature and activity</h3><p>The formulas use the room-temperature value of Kw. Real pH is an activity, so in salty or concentrated solutions a meter can read a little differently.</p></article>
+</div>
+<h2 class="sec">Common questions</h2>
+<div class="faq">
+<details><summary>What pH is neutral?</summary><p>7 at 25 C. It moves with temperature, about 6.1 at 100 C.</p></details>
+<details><summary>I have a weak acid with Ka, what do I enter?</summary><p>Choose weak acid, enter the concentration and Ka. The calculator solves the equilibrium for you.</p></details>
+<details><summary>Does it handle a diprotic acid?</summary><p>For a weak diprotic acid the first dissociation dominates; enter Ka1 and treat the second as negligible unless the pH is high.</p></details>
+</div>
+</section><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
   <div class="wrap">
     <p style="margin:0 0 .5rem"><strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.</p>
     <p style="margin:0 0 .5rem" data-nolang><span lang="fa" dir="rtl">ساخته‌ی <strong>طاها باغیانی</strong>. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و آزمایشگاه‌ها.</span></p>
@@ -37,9 +51,6 @@
     <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
   </div>
 </footer>
-
-<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
-
 
 <button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
 <script>window.__LANG="en";</script><script src="/assets/app.js"></script></body></html>
