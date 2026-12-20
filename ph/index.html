@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pH calculator | Chem Tools</title><meta name="description" content="For strong acids and bases we assume complete dissociation. Weak acids need Ka, weak bases need Kb, and buffers need the buffer calculator below. Free, no sign-up, runs in your browser."><link rel="canonical" href="https://tchem.ir/ph/"><link rel="alternate" hreflang="en" href="https://tchem.ir/ph/"><link rel="alternate" hreflang="fa" href="https://tchem.ir/fa/ph/"><link rel="alternate" hreflang="x-default" href="https://tchem.ir/ph/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d7a6f"><meta property="og:title" content="pH calculator | Chem Tools"><meta property="og:type" content="website"><link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<header class="wrap"><a class="brand" href="/" style="text-decoration:none">Chem Tools</a><h1>pH calculator</h1><div class="row"><button type="button" class="ghost" id="share-btn">Share this page</button><button type="button" class="ghost" id="lang-btn" data-nolang data-href="/fa/ph/">فارسی</button></div></header><main class="wrap"><section class="card" id="ph">
+    <p class="sub">For strong acids and bases we assume complete dissociation. Weak acids need Ka, weak bases need Kb, and buffers need the buffer calculator below.</p>
+    <form id="ph-form" autocomplete="off">
+      <div class="grid">
+        <div>
+          <label for="ph-mode">Input</label>
+          <select id="ph-mode">
+            <option value="h">Hydrogen ion concentration (M)</option>
+            <option value="sa1">Strong acid, monoprotic (M)</option>
+            <option value="sa2">Strong acid, diprotic (M)</option>
+            <option value="sb1">Strong base, one OH- (M)</option>
+            <option value="sb2">Strong base, two OH- (M)</option>
+            <option value="wa">Weak acid, given Ka</option>
+            <option value="wb">Weak base, given Kb</option>
+          </select>
+        </div>
+        <div><label for="ph-c">Concentration (M)</label><input id="ph-c" type="number" step="any" min="0" value="0.01"></div>
+        <div id="ph-ka-wrap" hidden>
+          <label for="ph-ka">Ka / Kb</label>
+          <input id="ph-ka" type="number" step="any" min="0" value="1.8e-5">
+        </div>
+      </div>
+      <div class="row"><button type="submit">Calculate</button></div>
+    </form>
+    <div class="result" aria-live="polite">
+      <div><span class="big" id="ph-value">-</span><span class="unit">pH</span></div>
+      <p class="note" id="ph-note"></p>
+    </div>
+  </section></main><section class="wrap"><h2 class="sec">Other calculators</h2><nav class="nav"><a href="/molar-mass/">Molar mass</a><a href="/dilution/">Dilution</a><a href="/molarity/">Molarity</a><a href="/buffer-ph/">Buffer pH</a><a href="/ideal-gas/">Ideal gas</a><a href="/beer-lambert/">Beer-Lambert</a><a href="/half-life/">Half-life</a><a href="/percent-yield/">Percent yield</a><a href="/gibbs-energy/">Gibbs energy</a><a href="/moles/">Moles and particles</a><a href="/unit-converter/">Unit converter</a><a href="/limiting-reagent/">Limiting reagent</a><a href="/percent-composition/">Percent composition</a><a href="/empirical-formula/">Empirical formula</a><a href="/titration/">Titration</a><a href="/vapor-pressure/">Vapor pressure</a><a href="/lmtd/">Heat exchanger LMTD</a><a href="/reynolds-number/">Reynolds number</a><a href="/equation-balancer/">Equation balancer</a><a href="/bubble-dew-point/">Bubble and dew point</a><a href="/flash-separation/">Flash separation</a><a href="/nernst-equation/">Nernst equation</a><a href="/arrhenius-equation/">Arrhenius equation</a></nav></section><footer>
+  <div class="wrap">
+    <p style="margin:0 0 .5rem"><strong>Chem Tools</strong> by Taha Baghiani. Free chemistry calculators for students and lab work.</p>
+    <p style="margin:0 0 .5rem" data-nolang><span lang="fa" dir="rtl">ساخته‌ی <strong>طاها باغیانی</strong>. ماشین‌حساب‌های رایگان شیمی برای دانشجوها و آزمایشگاه‌ها.</span></p>
+    <p style="margin:0 0 .5rem">Telegram: <a href="https://t.me/Tahabaghiani" rel="me noopener">@Tahabaghiani</a></p>
+    <p style="margin:0">Atomic weights: IUPAC standard atomic weights. Calculations assume ideal behaviour. R = 0.0820574 L atm / (mol K).</p>
+  </div>
+</footer>
+
+<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+
+<button type="button" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
+<script>window.__LANG="en";</script><script src="/assets/app.js"></script></body></html>

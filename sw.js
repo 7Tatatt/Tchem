@@ -1,5 +1,5 @@
-const CACHE = "chem-tools-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./favicon.svg"];
+const CACHE = "chem-tools-v3";
+const ASSETS = ["/", "/assets/app.js", "/assets/style.css", "/manifest.json", "/favicon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
