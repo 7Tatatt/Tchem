@@ -14,8 +14,9 @@ body{margin:0;background:var(--bg);color:var(--text);
  font-size:16px;line-height:1.6;}
 .wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
 header.wrap{padding-top:3.5rem;padding-bottom:2rem}
-.brand{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--accent)}
+.brand{display:flex;align-items:center;gap:.45rem;width:max-content;direction:ltr;font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--accent)}
 .brand-mark{width:23px;height:23px;max-width:23px;max-height:23px;display:block;flex:none}
+[dir="rtl"] .brand{margin-right:auto;margin-left:0}
 .ready-label{display:inline-flex;align-items:center;gap:.35rem;direction:ltr;white-space:nowrap}
 .ready-icon{width:1.45rem;height:1.45rem;display:inline-block;vertical-align:middle;flex:none}
 h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;letter-spacing:-.03em;margin:.6rem 0 .8rem;font-weight:800}
