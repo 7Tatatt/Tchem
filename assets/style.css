@@ -14,7 +14,8 @@ body{margin:0;background:var(--bg);color:var(--text);
  font-size:16px;line-height:1.6;}
 .wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
 header.wrap{padding-top:3.5rem;padding-bottom:2rem}
-.brand{font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--accent)}
+.brand{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--accent)}
+.brand-mark{width:1.75rem;height:1.75rem;display:block;flex:none}
 h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;letter-spacing:-.03em;margin:.6rem 0 .8rem;font-weight:800}
 .lede{font-size:1.125rem;color:var(--muted);max-width:40rem;margin:0 0 1.5rem}
 .nav{display:flex;flex-wrap:wrap;gap:.5rem}
