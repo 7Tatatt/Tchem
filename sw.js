@@ -1,7 +1,7 @@
-const CACHE = "chem-tools-v5";
+const CACHE = "chem-tools-v6-ready-icon";
 const ASSETS = [
   "/", "/fa/", "/assets/app.js", "/assets/style.css",
-  "/manifest.json", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"
+  "/manifest.json", "/favicon.svg", "/assets/site-logo.svg", "/icons/icon-192.png", "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
