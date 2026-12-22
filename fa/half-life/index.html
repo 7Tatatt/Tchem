@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ماشین‌حساب نیمه‌عمر | ابزارهای شیمی</title><meta name="description" content="چقدر از ماده بعد از گذشت زمان مشخصی باقی می‌ماند، برای واپاشی مرتبه‌ی اول. رایگان، بدون ثبت‌نام و در مرورگر شما اجرا می‌شود."><link rel="canonical" href="https://tchem.ir/fa/half-life/"><link rel="alternate" hreflang="en" href="https://tchem.ir/half-life/"><link rel="alternate" hreflang="fa" href="https://tchem.ir/fa/half-life/"><link rel="alternate" hreflang="x-default" href="https://tchem.ir/half-life/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d7a6f"><meta property="og:title" content="ماشین‌حساب نیمه‌عمر | ابزارهای شیمی"><meta property="og:type" content="website"><link rel="stylesheet" href="/assets/style.css"></head>
 <body>
 
-<header class="wrap"><a class="brand" href="/fa/" style="text-decoration:none">Chem Tools</a><h1>ماشین‌حساب نیمه‌عمر</h1><div class="row"><button type="button" class="ghost" id="share-btn">اشتراک‌گذاری این صفحه</button><button type="button" class="ghost" id="lang-btn" data-nolang data-href="/half-life/"="">English</button></div></header><main class="wrap"><section class="card" id="halflife" data-search="
+<header class="wrap"><a class="brand" href="/fa/" style="text-decoration:none">Chem Tools</a><h1>ماشین‌حساب نیمه‌عمر</h1><div class="row"><button type="button" class="ghost" id="share-btn">اشتراک‌گذاری این صفحه</button><button type="button" class="ghost" id="lang-btn" data-nolang data-href="/half-life/">English</button></div></header><main class="wrap"><section class="card" id="halflife" data-search="
     چقدر از ماده بعد از گذشت زمان مشخصی باقی می‌ماند، برای واپاشی مرتبه‌ی اول.
     
       
@@ -24,26 +24,27 @@
         <div><label for="hl-n0">مقدار اولیه</label><input id="hl-n0" type="number" step="any" min="0" value="100"></div>
         <div><label for="hl-t">نیمه‌عمر</label><input id="hl-t" type="number" step="any" min="0" value="5730"></div>
         <div><label for="hl-time">زمان سپری‌شده</label><input id="hl-time" type="number" step="any" min="0" value="11460"></div>
+        <div><label for="hl-n">مقدار باقی‌مانده</label><input id="hl-n" type="number" step="any" min="0" value=""></div>
       </div>
-      <p class="note">مقدار و دو زمان فقط باید هم‌واحد باشند، مثلاً گرم و سال.</p>
+      <p class="note">سه مقدار را وارد کن و مقداری را که می‌خواهی محاسبه شود خالی بگذار. مقدارها باید هم‌واحد و دو زمان نیز هم‌واحد باشند.</p>
       <div class="row"><button type="submit">محاسبه</button></div>
     </form>
     <div class="result" aria-live="polite">
-      <div><span class="big" id="hl-value">25</span><span class="unit">باقی‌مانده</span></div>
+      <div><span class="big" id="hl-value">25</span><span class="unit" id="hl-unit">مقدار باقی‌مانده</span></div>
       <p class="note" id="hl-note">یعنی ۲ نیمه‌عمر؛ ۲۵ درصد از مقدار اولیه باقی مانده و ۷۵ واپاشیده شده.</p>
     </div>
   </section></main>
 <section class="wrap">
 <h2 class="sec">این ماشین‌حساب چطور کار می‌کند</h2>
 <div class="guides">
-<article><h3>واپاشی مرتبه اول</h3><p>مقدار باقی‌مانده برابر است با مقدار اولیه ضربدر (۱/۲) به توان تعداد نیمه‌عمرها. هر سه را بزن و آن یکی که می‌خواهی خالی بگذار.</p></article>
+<article><h3>واپاشی مرتبه اول</h3><p>مقدار باقی‌مانده برابر است با مقدار اولیه ضربدر (۱/۲) به توان تعداد نیمه‌عمرها. از چهار مقدارِ مقدار اولیه، نیمه‌عمر، زمان سپری‌شده و مقدار باقی‌مانده، سه مورد را وارد کن و مورد چهارم را خالی بگذار.</p></article>
 <article><h3>واحد زمان‌ها یکی باشد</h3><p>نیمه‌عمر و زمان گذشته فقط باید هم‌واحد باشند، ثانیه یا سال. مقدار اولیه می‌تواند گرم، مول یا درصد باشد.</p></article>
 <article><h3>چه فرضی دارد</h3><p>سینتیک مرتبه اول، که برای واپاشی پرتوزا و بیشتر واکنش‌های ساده در شرایط ثابت جواب می‌دهد. مرتبه صفر یا دوم منحنی دیگری دارد.</p></article>
 </div>
 <h2 class="sec">پرسش‌های پرتکرار</h2>
 <div class="faq">
 <details><summary>بعد از ۳ نیمه‌عمر چقدر می‌ماند؟</summary><p>یک‌هشتم، یعنی ۱۲.۵ درصد اولیه.</p></details>
-<details><summary>از دو اندازه‌گیری می‌شه نیمه‌عمر را پیدا کرد؟</summary><p>بله، خانه‌ی نیمه‌عمر را خالی بگذار و مقدار اولیه، مقدار باقی‌مانده و زمان را بزن.</p></details>
+<details><summary>از دو اندازه‌گیری می‌شه نیمه‌عمر را پیدا کرد؟</summary><p>بله. سه مقدار از چهار مقدار را وارد کن و مقدار موردنظرت را خالی بگذار؛ از جمله می‌توانی نیمه‌عمر یا زمان سپری‌شده را محاسبه کنی.</p></details>
 <details><summary>زمان می‌تواند منفی باشد؟</summary><p>نه، و نیمه‌عمر باید بالای صفر باشد.</p></details>
 </div>
 </section><section class="wrap"><h2 class="sec">ماشین‌حساب‌های دیگر</h2><nav class="nav"><a href="/fa/molar-mass/">جرم مولی</a><a href="/fa/dilution/">رقت</a><a href="/fa/molarity/">مولاریته</a><a href="/fa/ph/">pH</a><a href="/fa/buffer-ph/">pH بافر</a><a href="/fa/ideal-gas/">گاز ایده‌آل</a><a href="/fa/beer-lambert/">بیر-لامبرت</a><a href="/fa/percent-yield/">بازده درصدی</a><a href="/fa/gibbs-energy/">انرژی گیبس</a><a href="/fa/moles/">مول و ذرات</a><a href="/fa/unit-converter/">تبدیل واحد</a><a href="/fa/limiting-reagent/">واکنش‌دهنده‌ی محدودکننده</a><a href="/fa/percent-composition/">درصد جرمی</a><a href="/fa/empirical-formula/">فرمول تجربی</a><a href="/fa/titration/">تیتراسیون</a><a href="/fa/vapor-pressure/">فشار بخار</a><a href="/fa/lmtd/">LMTD مبدل حرارتی</a><a href="/fa/reynolds-number/">عدد رینولدز</a><a href="/fa/equation-balancer/">موازنه‌ی معادله</a><a href="/fa/bubble-dew-point/">نقطه‌ی حباب و شبنم</a><a href="/fa/flash-separation/">جداسازی فلش</a><a href="/fa/nernst-equation/">معادله‌ی نرنست</a><a href="/fa/arrhenius-equation/">معادله‌ی آرنیوس</a></nav></section><footer>

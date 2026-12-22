@@ -38,62 +38,80 @@
   }
 
   /* ---------- formula parser ---------- */
+  // Strict parser: rejects unmatched delimiters, empty groups, zero counts,
+  // malformed decimals and silently ignored characters.
   function parseGroup(s){
     var i = 0;
     function readNumber(){
-      var out = "";
-      while(i < s.length && /[0-9.]/.test(s.charAt(i))){ out += s.charAt(i); i++; }
-      if(!out) return null;
-      var v = parseFloat(out);
-      if(!isFinite(v)) throw new Error("Bad number");
-      return v;
+      var rest = s.slice(i), m = rest.match(/^(?:\d+(?:\.\d+)?|\.\d+)/);
+      if(!m) return null;
+      i += m[0].length;
+      var value = Number(m[0]);
+      if(!isFinite(value) || value <= 0) throw new Error("Atom counts and multipliers must be greater than zero.");
+      return value;
     }
-    function seq(){
-      var counts = {};
+    function sequence(nested){
+      var counts = {}, found = false;
       while(i < s.length){
         var c = s.charAt(i);
+        if(c === ")"){
+          if(!nested) throw new Error("Unexpected closing parenthesis.");
+          i++;
+          if(!found) throw new Error("Empty parentheses are not a chemical formula.");
+          return counts;
+        }
         if(c === "("){
           i++;
-          var inner = seq();
-          var n = readNumber();
-          var m = (n === null) ? 1 : n;
-          for(var k in inner){ counts[k] = (counts[k] || 0) + inner[k] * m; }
-        } else if(c === ")"){
-          i++;
-          return counts;
+          var inner = sequence(true);
+          var groupMultiplier = readNumber();
+          if(groupMultiplier === null) groupMultiplier = 1;
+          for(var key in inner) counts[key] = (counts[key] || 0) + inner[key] * groupMultiplier;
+          found = true;
         } else if(c >= "A" && c <= "Z"){
-          var sym = c; i++;
-          while(i < s.length && s.charAt(i) >= "a" && s.charAt(i) <= "z"){ sym += s.charAt(i); i++; }
-          var cnt = readNumber();
-          counts[sym] = (counts[sym] || 0) + ((cnt === null) ? 1 : cnt);
-        } else if(c === "+" || c === "-" || c === "^"){
-          i++;
+          var symbol = c; i++;
+          while(i < s.length && s.charAt(i) >= "a" && s.charAt(i) <= "z") symbol += s.charAt(i++);
+          var atomCount = readNumber();
+          counts[symbol] = (counts[symbol] || 0) + (atomCount === null ? 1 : atomCount);
+          found = true;
         } else {
           throw new Error("Unexpected character: " + c);
         }
       }
+      if(nested) throw new Error("A closing parenthesis is missing.");
+      if(!found) throw new Error("No elements found in that formula.");
       return counts;
     }
-    return seq();
+    var result = sequence(false);
+    if(i !== s.length) throw new Error("The formula contains unused characters.");
+    return result;
   }
 
-  function molarMass(formula){
+  function formulaCounts(formula){
     var s = String(formula || "").replace(/\s+/g,"")
       .replace(/[⋅∙*]/g,"·")
       .replace(/\[/g,"(").replace(/\]/g,")")
       .replace(/\{/g,"(").replace(/\}/g,")");
     if(!s) throw new Error("Type a formula first.");
-    var parts = s.split("·");
-    var total = {};
+    var parts = s.split("·"), total = {};
+    if(parts.some(function(part){ return !part; })) throw new Error("A hydrate dot must have a formula on both sides.");
     for(var p = 0; p < parts.length; p++){
-      var part = parts[p];
-      if(!part) continue;
-      var mult = 1;
-      var m = part.match(/^(\d+(?:\.\d+)?)(.+)$/);
-      if(m){ mult = parseFloat(m[1]); part = m[2]; }
+      var part = parts[p], multiplier = 1;
+      var match = part.match(/^(\d+(?:\.\d+)?)(?=[A-Z(])/);
+      if(match){
+        multiplier = Number(match[1]);
+        if(!isFinite(multiplier) || multiplier <= 0) throw new Error("Formula multipliers must be greater than zero.");
+        part = part.slice(match[1].length);
+      }
       var counts = parseGroup(part);
-      for(var k in counts){ total[k] = (total[k] || 0) + counts[k] * mult; }
+      for(var key in counts) total[key] = (total[key] || 0) + counts[key] * multiplier;
     }
+    var unknown = Object.keys(total).filter(function(symbol){ return !(symbol in AW); });
+    if(unknown.length) throw new Error("Unknown element: " + unknown.join(", "));
+    return total;
+  }
+
+  function molarMass(formula){
+    var total = formulaCounts(formula);
     var mass = 0, rows = [], unknown = [];
     for(var el in total){
       if(!(el in AW)){ unknown.push(el); continue; }
@@ -102,7 +120,7 @@
       rows.push({el: el, n: total[el], mass: contribution});
     }
     if(unknown.length) throw new Error("Unknown element: " + unknown.join(", "));
-    if(!rows.length) throw new Error("No elements found in that formula.");
+    if(!rows.length || !isFinite(mass) || mass <= 0) throw new Error("No valid elements found in that formula.");
     rows.sort(function(a,b){ return b.mass - a.mass; });
     return {mass: mass, rows: rows};
   }
@@ -146,8 +164,8 @@
   $("dil-form").addEventListener("submit", function(e){
     e.preventDefault();
     var c1 = val("dil-c1"), v1 = val("dil-v1"), v2 = val("dil-v2");
-    if(!isFinite(c1) || !isFinite(v1) || !isFinite(v2) || v2 <= 0){
-      fail("dil-value", "dil-note", "Fill in all three fields, and the final volume must be above zero.");
+    if(!isFinite(c1) || !isFinite(v1) || !isFinite(v2) || c1 < 0 || v1 <= 0 || v2 <= 0 || v2 < v1){
+      fail("dil-value", "dil-note", "Use a non-negative stock concentration, a positive stock volume, and a final volume no smaller than the stock volume.");
       return;
     }
     var c2 = c1 * v1 / v2;
@@ -164,8 +182,8 @@
       try{ mw = molarMass($("mol-formula").value).mass; }
       catch(err){ fail("mol-value", "mol-note", "Give a valid formula or a molar mass."); return; }
     }
-    if(!isFinite(mass) || !isFinite(vol) || vol <= 0){
-      fail("mol-value", "mol-note", "Mass and volume must be numbers, and volume above zero.");
+    if(!isFinite(mass) || !isFinite(vol) || mass < 0 || vol <= 0){
+      fail("mol-value", "mol-note", "Mass must be non-negative and solution volume must be above zero.");
       return;
     }
     var moles = mass / mw;
@@ -203,13 +221,11 @@
         fail("ph-value", "ph-note", "Enter a Ka or Kb above zero.");
         return;
       }
-      var x = (-k + Math.sqrt(k * k + 4 * k * c)) / 2;
+      var x = (2 * k * c) / (k + Math.sqrt(k * k + 4 * k * c));
       if(mode === "wa"){ h = x; } else { oh = x; }
 
       var alpha = (x / c) * 100;
-      extra = "Degree of dissociation " + num(alpha, 4) + "%. C/K = " + num(c / k, 4) + ". " +
-        (c / k < 400 ? "C/K is below 400, so the approximation may be less accurate."
-                     : "C/K is at least 400, so the approximation is reasonable.");
+      extra = "Degree of dissociation " + num(alpha, 4) + "%. This quadratic estimate neglects water autoionization; very dilute solutions may need a fuller equilibrium calculation.";
     }
 
     var pH = (h !== undefined) ? -Math.log10(h) : 14 + Math.log10(oh);
@@ -326,17 +342,45 @@
   /* ---------- 8. half-life ---------- */
   $("hl-form").addEventListener("submit", function(e){
     e.preventDefault();
-    var n0 = val("hl-n0"), th = val("hl-t"), t = val("hl-time");
-    if(!isFinite(n0) || !isFinite(th) || !isFinite(t) || th <= 0 || t < 0 || n0 < 0){
-      fail("hl-value", "hl-note", "The half-life must be above zero and the time cannot be negative.");
+    var ids = ["hl-n0", "hl-t", "hl-time", "hl-n"];
+    var values = ids.map(function(id){
+      var raw = $(id).value.trim();
+      return raw === "" ? null : Number(raw);
+    });
+    var blanks = [];
+    for(var i = 0; i < values.length; i++){
+      if(values[i] === null || !isFinite(values[i])) blanks.push(i);
+    }
+    if(blanks.length !== 1){
+      fail("hl-value", "hl-note", "Fill in exactly three fields and leave the quantity you want to calculate empty.");
       return;
     }
-    var halfLives = t / th;
-    var remaining = n0 * Math.pow(0.5, halfLives);
-    var n = say("hl-value", "hl-note", num(remaining, 6));
-    n.textContent = "That is " + num(halfLives, 4) + " half-lives, so " +
-      num((remaining / n0) * 100, 4) + "% of the starting amount is left and " +
-      num(n0 - remaining, 6) + " has decayed.";
+    var target = blanks[0], n0 = values[0], halfLife = values[1], elapsed = values[2], remaining = values[3];
+    var result, label;
+    if(target === 3){
+      if(n0 < 0 || halfLife <= 0 || elapsed < 0){ fail("hl-value", "hl-note", "Starting amount and elapsed time cannot be negative; half-life must be above zero."); return; }
+      result = n0 * Math.pow(0.5, elapsed / halfLife); label = "remaining amount";
+    } else if(target === 0){
+      if(remaining < 0 || halfLife <= 0 || elapsed < 0){ fail("hl-value", "hl-note", "Remaining amount and elapsed time cannot be negative; half-life must be above zero."); return; }
+      result = remaining * Math.pow(2, elapsed / halfLife); label = "starting amount";
+    } else if(target === 1){
+      if(n0 <= 0 || remaining <= 0 || remaining >= n0 || elapsed <= 0){ fail("hl-value", "hl-note", "To calculate half-life, use a positive starting amount, a smaller positive remaining amount, and positive elapsed time."); return; }
+      result = -elapsed / (Math.log(remaining / n0) / Math.LN2); label = "half-life";
+    } else {
+      if(n0 <= 0 || remaining <= 0 || remaining > n0 || halfLife <= 0){ fail("hl-value", "hl-note", "To calculate elapsed time, use a positive starting amount, a smaller or equal positive remaining amount, and a positive half-life."); return; }
+      result = halfLife * (Math.log(n0 / remaining) / Math.LN2); label = "elapsed time";
+    }
+    if(!isFinite(result) || result < 0){ fail("hl-value", "hl-note", "These values do not produce a finite, physically meaningful result."); return; }
+    $("hl-value").textContent = num(result, 7);
+    $("hl-unit").textContent = label;
+    var n = $("hl-note"); n.className = "note";
+    if(target === 3 || target === 0){
+      var n0f = target === 0 ? result : n0, remf = target === 3 ? result : remaining;
+      var percent = n0f > 0 ? (remf / n0f) * 100 : 0;
+      n.textContent = num(elapsed / halfLife, 5) + " half-lives have elapsed; " + num(percent, 5) + "% of the starting amount remains.";
+    } else {
+      n.textContent = "The result uses first-order decay: N = N0 x (1/2)^(t / t1/2). Amounts must share one unit, and both time values must share one unit.";
+    }
   });
 
   /* ---------- 9. percent yield ---------- */
@@ -362,16 +406,17 @@
   $("gibbs-form").addEventListener("submit", function(e){
     e.preventDefault();
     var dh = val("g-h"), ds = val("g-s"), tc = val("g-t");
-    if(!isFinite(dh) || !isFinite(ds) || !isFinite(tc)){
-      fail("gibbs-value", "gibbs-note", "All three fields need a number.");
+    if(!isFinite(dh) || !isFinite(ds) || !isFinite(tc) || tc < -273.15){
+      fail("gibbs-value", "gibbs-note", "Enter numeric values and a temperature at or above absolute zero.");
       return;
     }
     var K = tc + 273.15;
     var dg = dh - (K * ds) / 1000;
     var n = say("gibbs-value", "gibbs-note", num(dg, 6));
-    var msg = "At " + num(K, 4) + " K the T dS term is " + num((K * ds) / 1000, 6) + " kJ/mol. ";
-    msg += (dg < 0) ? "dG is negative, so the reaction is spontaneous in the forward direction."
-                    : "dG is positive, so the forward reaction is not spontaneous.";
+    var msg = "At " + num(K, 6) + " K the T dS term is " + num((K * ds) / 1000, 6) + " kJ/mol. ";
+    msg += (Math.abs(dg) < 1e-9) ? "ΔG is approximately zero: the system is at equilibrium."
+         : (dg < 0) ? "ΔG is negative, so the reaction is spontaneous in the forward direction."
+                    : "ΔG is positive, so the forward reaction is not spontaneous.";
     n.textContent = msg;
   });
 
@@ -451,7 +496,9 @@
     }
     var result;
     if(cat === "temperature"){
-      result = fromKelvin(toKelvin(v, from), to);
+      var kelvin = toKelvin(v, from);
+      if(kelvin < 0){ fail("conv-value", "conv-note", "Temperature cannot be below absolute zero.", "conv-unit"); return; }
+      result = fromKelvin(kelvin, to);
     } else {
       var table = UNITS[cat].u;
       result = v * table[from] / table[to];
@@ -462,17 +509,39 @@
 
   /* ---------- 13. limiting reagent ---------- */
   function parseSide(side){
-    var terms = side.split("+");
-    var out = [];
+    var terms = side.split("+"), out = [];
     for(var i = 0; i < terms.length; i++){
       var t = terms[i].trim();
-      if(!t) continue;
+      if(!t) throw new Error("Remove empty terms around the plus signs.");
       var m = t.match(/^(\d+(?:\.\d+)?)\s*(.+)$/);
       var coef = 1, formula = t;
-      if(m){ coef = parseFloat(m[1]); formula = m[2]; }
-      out.push({coef: coef, formula: formula.replace(/\s+/g,"")});
+      if(m){ coef = Number(m[1]); formula = m[2]; }
+      if(!isFinite(coef) || coef <= 0 || !formula) throw new Error("Every stoichiometric coefficient must be greater than zero.");
+      formula = formula.replace(/\s+/g,"");
+      formulaCounts(formula);
+      out.push({coef: coef, formula: formula});
     }
     return out;
+  }
+
+  function requireBalancedEquation(left, right){
+    function totals(species){
+      var result = {};
+      species.forEach(function(item){
+        var counts = formulaCounts(item.formula);
+        Object.keys(counts).forEach(function(element){
+          result[element] = (result[element] || 0) + counts[element] * item.coef;
+        });
+      });
+      return result;
+    }
+    var l = totals(left), r = totals(right);
+    var elements = {};
+    Object.keys(l).concat(Object.keys(r)).forEach(function(element){ elements[element] = true; });
+    var mismatches = Object.keys(elements).filter(function(element){
+      return Math.abs((l[element] || 0) - (r[element] || 0)) > 1e-8;
+    });
+    if(mismatches.length) throw new Error("The equation is not balanced for: " + mismatches.join(", ") + ". Balance it before calculating the limiting reagent.");
   }
 
   function buildLimMasses(){ if(!document.getElementById("lim-eq"))return;
@@ -530,6 +599,7 @@
       right = parseSide(parts[1]);
       if(!left.length) throw new Error("No reactants on the left side.");
       if(!right.length) throw new Error("No product on the right side.");
+      requireBalancedEquation(left, right);
     }catch(err){
       fail("lim-value", "lim-note", err.message, "lim-unit");
       $("lim-table").hidden = true;
@@ -732,11 +802,23 @@
     var parts = eq.split(/->|=>|→|=/);
     if(parts.length !== 2) throw new Error("Write the equation with an arrow, for example Fe + O2 -> Fe2O3.");
     var sp = [], sg = [];
-    [0,1].forEach(function(side){ parts[side].split("+").forEach(function(t){
-      t = t.replace(/\s+/g,"").replace(/^\d+(\.\d+)?/,"");
-      if(t){ sp.push(t); sg.push(side ? -1 : 1); } }); });
+    [0,1].forEach(function(side){
+      var terms = parts[side].split("+");
+      if(!parts[side].trim()) throw new Error("Both sides of the equation need at least one chemical formula.");
+      terms.forEach(function(term){
+        var t = term.replace(/\s+/g,"");
+        if(!t) throw new Error("Remove empty terms around the plus signs.");
+        var coefficient = t.match(/^(\d+(?:\.\d+)?)([A-Z(].*)$/);
+        if(coefficient){
+          if(Number(coefficient[1]) <= 0) throw new Error("Stoichiometric coefficients must be greater than zero.");
+          t = coefficient[2];
+        }
+        formulaCounts(t);
+        sp.push(t); sg.push(side ? -1 : 1);
+      });
+    });
     if(sp.length < 2) throw new Error("Write the equation with an arrow, for example Fe + O2 -> Fe2O3.");
-    var cn = sp.map(function(f){ return parseGroup(f.replace(/\[/g,"(").replace(/\]/g,")")); }), els = {};
+    var cn = sp.map(function(f){ return formulaCounts(f); }), els = {};
     cn.forEach(function(c){ for(var k in c) els[k] = 1; });
     var M = Object.keys(els).map(function(e){ return sp.map(function(_,j){ return sg[j] * (cn[j][e] || 0); }); });
     var rows = M.length, cols = sp.length, piv = [], r = 0, c, i, k, f;
@@ -916,6 +998,15 @@ var FA={
 "Starting amount":"مقدار اولیه",
 "Half-life":"نیمه‌عمر",
 "Elapsed time":"زمان سپری‌شده",
+"Remaining amount":"مقدار باقی‌مانده",
+"Enter any three values and leave the one you want to calculate empty.":"سه مقدار را وارد کن و مقداری را که می‌خواهی محاسبه شود خالی بگذار.",
+"Amounts must share one unit; the two time values must share one unit.":"مقدارها باید هم‌واحد و دو زمان نیز هم‌واحد باشند.",
+"remaining amount":"مقدار باقی‌مانده",
+"starting amount":"مقدار اولیه",
+"half-life":"نیمه‌عمر",
+"elapsed time":"زمان سپری‌شده",
+"The result uses first-order decay: N = N0 x (1/2)^(t / t1/2). Amounts must share one unit, and both time values must share one unit.":"نتیجه بر اساس واپاشی مرتبهٔ اول است: N = N0 × (1/2)^(t / t1/2). مقدارها باید هم‌واحد و دو زمان نیز هم‌واحد باشند.",
+"ΔG is approximately zero: the system is at equilibrium.":"ΔG تقریباً صفر است؛ سامانه در تعادل قرار دارد.",
 "The amount and the two times only need the same unit, for example grams and years.":"مقدار و دو زمان فقط باید هم‌واحد باشند، مثلاً گرم و سال.",
 "Percent yield calculator":"ماشین‌حساب بازده درصدی",
 "Actual yield divided by theoretical yield, times one hundred.":"بازده واقعی تقسیم بر بازده نظری، ضرب در صد.",
@@ -1015,6 +1106,26 @@ var FA={
 "Absorbance, absorptivity and concentration must be above zero.":"جذب، ضریب جذب و غلظت باید بزرگ‌تر از صفر باشند.",
 "Absorbance, absorptivity and path length must be above zero.":"جذب، ضریب جذب و طول مسیر باید بزرگ‌تر از صفر باشند.",
 "The half-life must be above zero and the time cannot be negative.":"نیمه‌عمر باید بزرگ‌تر از صفر باشد و زمان منفی نباشد.",
+"Fill in exactly three fields and leave the quantity you want to calculate empty.":"دقیقاً سه خانه را پر کن و خانه‌ی کمیتی را که می‌خواهی محاسبه شود خالی بگذار.",
+"Starting amount and elapsed time cannot be negative; half-life must be above zero.":"مقدار اولیه و زمان سپری‌شده نمی‌توانند منفی باشند؛ نیمه‌عمر باید بزرگ‌تر از صفر باشد.",
+"Remaining amount and elapsed time cannot be negative; half-life must be above zero.":"مقدار باقی‌مانده و زمان سپری‌شده نمی‌توانند منفی باشند؛ نیمه‌عمر باید بزرگ‌تر از صفر باشد.",
+"To calculate half-life, use a positive starting amount, a smaller positive remaining amount, and positive elapsed time.":"برای محاسبه‌ی نیمه‌عمر، مقدار اولیه و مقدار باقی‌مانده‌ی مثبت (کوچک‌تر از مقدار اولیه) و زمان سپری‌شده‌ی مثبت وارد کن.",
+"To calculate elapsed time, use a positive starting amount, a smaller or equal positive remaining amount, and a positive half-life.":"برای محاسبه‌ی زمان سپری‌شده، مقدار اولیه و مقدار باقی‌مانده‌ی مثبت (کوچک‌تر یا مساوی مقدار اولیه) و نیمه‌عمر مثبت وارد کن.",
+"These values do not produce a finite, physically meaningful result.":"این مقادیر نتیجه‌ای متناهی و از نظر فیزیکی معنادار تولید نمی‌کنند.",
+"Unexpected closing parenthesis.":"پرانتز بسته‌ی اضافی وجود دارد.",
+"Empty parentheses are not a chemical formula.":"پرانتز خالی فرمول شیمیایی معتبری نیست.",
+"A closing parenthesis is missing.":"پرانتز بسته وجود ندارد.",
+"A hydrate dot must have a formula on both sides.":"در فرمول هیدرات، دو طرف نقطه باید فرمول داشته باشند.",
+"Atom counts and multipliers must be greater than zero.":"تعداد اتم‌ها و ضریب‌ها باید بزرگ‌تر از صفر باشند.",
+"Formula multipliers must be greater than zero.":"ضریب‌های فرمول باید بزرگ‌تر از صفر باشند.",
+"Temperature cannot be below absolute zero.":"دما نمی‌تواند از صفر مطلق کمتر باشد.",
+"Enter numeric values and a temperature at or above absolute zero.":"مقادیر عددی و دمای برابر یا بیشتر از صفر مطلق وارد کن.",
+"Mass must be non-negative and solution volume must be above zero.":"جرم باید نامنفی و حجم محلول بزرگ‌تر از صفر باشد.",
+"Use a non-negative stock concentration, a positive stock volume, and a final volume no smaller than the stock volume.":"غلظت محلول مادر باید نامنفی، حجم اولیه مثبت و حجم نهایی حداقل برابر حجم اولیه باشد.",
+"Both sides of the equation need at least one chemical formula.":"هر دو سمت معادله باید دست‌کم یک فرمول شیمیایی داشته باشند.",
+"Remove empty terms around the plus signs.":"عبارت خالی کنار علامت‌های جمع را حذف کن.",
+"Stoichiometric coefficients must be greater than zero.":"ضرایب استوکیومتری باید بزرگ‌تر از صفر باشند.",
+"Balance it before calculating the limiting reagent.":"پیش از محاسبهٔ واکنش‌دهندهٔ محدودکننده، معادله را موازنه کن.",
 "The theoretical yield must be above zero.":"بازده نظری باید بزرگ‌تر از صفر باشد.",
 "All three fields need a number.":"هر سه خانه به عدد نیاز دارند.",
 "Mass must be a number.":"جرم باید عدد باشد.",
@@ -1082,7 +1193,7 @@ var FA={
 "Raoult law for an ideal binary mixture, with vapor pressures from the Antoine constants above.":"قانون رائول برای مخلوط دوتایی ایده‌آل، با فشار بخار از ثابت‌های آنتوان بالا.",
 "Compound A":"ماده‌ی A",
 "Compound B":"ماده‌ی B",
-"Mole fraction of A":"کسر مولی A",
+"Mole fraction of A (liquid x for bubble point; vapor y for dew point)":"کسر مولی A (x مایع برای نقطهٔ حباب؛ y بخار برای نقطهٔ شبنم)",
 "Pressure (mmHg)":"فشار (mmHg)",
 "Bubble point (C)":"نقطه‌ی حباب (C)",
 "Dew point (C)":"نقطه‌ی شبنم (C)",
@@ -1113,6 +1224,9 @@ var FA={
 "Other calculators":"ماشین‌حساب‌های دیگر"
 };
 var RULES=[
+[/^The equation is not balanced for: (.+)\. Balance it before calculating the limiting reagent\.$/,function(m,a){return "معادله از نظر تعداد اتم‌های این عنصرها موازنه نیست: "+a+". پیش از محاسبهٔ واکنش‌دهندهٔ محدودکننده، آن را موازنه کن.";}],
+[/^Degree of dissociation ([\d.,eE+-]+)%. This quadratic estimate neglects water autoionization; very dilute solutions may need a fuller equilibrium calculation\.$/,function(m,a){return "درجهٔ تفکیک "+a+"٪ است. این برآورد درجه‌دوم خودیونش آب را نادیده می‌گیرد؛ برای محلول‌های بسیار رقیق ممکن است محاسبهٔ تعادل کامل‌تری لازم باشد.";}],
+[/^([\d.,eE+-]+) half-lives have elapsed; ([\d.,eE+-]+)% of the starting amount remains\.$/,function(m,a,b){return ""+a+" نیمه‌عمر گذشته و "+b+"٪ از مقدار اولیه باقی مانده است.";}],
 [/^Molar mass of (.+)\.$/,function(m,a){return "جرم مولی "+a+".";}],
 [/^Dilution factor ([\d.,eE+-]+)x\. You add about ([\d.,eE+-]+) mL of solvent to ([\d.,eE+-]+) mL of stock\.$/,function(m,a,b,c){return "ضریب رقت "+a+" برابر. حدود "+b+" میلی‌لیتر حلال به "+c+" میلی‌لیتر محلول مادر اضافه کن.";}],
 [/^([\d.,eE+-]+) mol in ([\d.,eE+-]+) mL, using ([\d.,eE+-]+) g\/mol\. That is ([\d.,eE+-]+) mmol\.$/,function(m,a,b,c,d){return a+" مول در "+b+" میلی‌لیتر، با جرم مولی "+c+" گرم بر مول. یعنی "+d+" میلی‌مول.";}],
@@ -1132,8 +1246,8 @@ var RULES=[
 [/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\. Above 100% usually means the product is still wet or contains an impurity\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده بالای ۱۰۰ درصد معمولاً یعنی فرآورده هنوز خیس است یا ناخالصی دارد.";}],
 [/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\. A low yield is worth explaining in the discussion: losses in transfer, an incomplete reaction or a side reaction\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی. بازده پایین را در بحث توضیح بده: هدر رفتن در انتقال، واکنش ناقص یا واکنش جانبی.";}],
 [/^You recovered ([\d.,eE+-]+) g of a possible ([\d.,eE+-]+) g\.$/,function(m,a,b){return "از "+b+" گرم ممکن، "+a+" گرم به دست آوردی.";}],
-[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is negative, so the reaction is spontaneous in the forward direction\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG منفی است، پس واکنش در جهت رفت خودبه‌خودی است.";}],
-[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,-]+) kJ\/mol\. dG is positive, so the forward reaction is not spontaneous\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. dG مثبت است، پس واکنش رفت خودبه‌خودی نیست.";}],
+[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,eE+-]+) kJ\/mol\. ΔG is approximately zero: the system is at equilibrium\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. ΔG تقریباً صفر است؛ سامانه در تعادل قرار دارد.";}], [/^At ([\d.,eE+-]+) K the T dS term is ([\d.,eE+-]+) kJ\/mol\. ΔG is negative, so the reaction is spontaneous in the forward direction\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. ΔG منفی است، پس واکنش در جهت رفت خودبه‌خودی است.";}],
+[/^At ([\d.,eE+-]+) K the T dS term is ([\d.,eE+-]+) kJ\/mol\. ΔG is positive, so the forward reaction is not spontaneous\.$/,function(m,a,b){return "در "+a+" کلوین، جمله‌ی T dS برابر "+b+" کیلوژول بر مول است. ΔG مثبت است، پس واکنش رفت خودبه‌خودی نیست.";}],
 [/^([\d.,eE+-]+) mmol, using ([\d.,eE+-]+) g\/mol\. That is ([\d.,eE+-]+) particles, or ([\d.,eE+-]+) L of ideal gas at 0 C and 1 atm\.$/,function(m,a,b,c,d){return a+" میلی‌مول، با جرم مولی "+b+" گرم بر مول. یعنی "+c+" ذره، یا "+d+" لیتر گاز ایده‌آل در صفر درجه و یک اتمسفر.";}],
 [/^Mass of (.+) \(g\)$/,function(m,a){return "جرم "+a+" (g)";}],
 [/^Limiting reagent: (.+)\. Products: (.+)\. Left over: (.+)\.$/,function(m,a,b,c){function fl(s){return s==="none"?"هیچ":s.replace(/([\d.,eE+-]+) g of ([^,]+)/g,function(_,n,f){return faNum(n)+" گرم "+f;});}return "واکنش‌دهنده‌ی محدودکننده: "+a+". فرآورده‌ها: "+fl(b)+". باقی‌مانده: "+fl(c)+".";}],
@@ -1146,7 +1260,7 @@ var RULES=[
 [/^([\d.,eE+-]+) (.*) equals ([\d.,eE+-]+) (.*)\.$/,function(m,a,b,c,d){return a+" "+b+" برابر است با "+c+" "+d+".";}]
 ];
 var lang="en",btn=document.getElementById("lang-btn"),SKIP={SCRIPT:1,STYLE:1},MEM=new WeakMap();
-function faNum(s){return s.replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}
+function faNum(s){return s.split(/(\s+)/).map(function(w){return /[A-Za-z]/.test(w.replace(/\d[\d.,]*[eE][+-]?\d+/g,""))?w:w.replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}).join("");}
 function tr(s){var t=s.trim();if(!t)return null;if(Object.prototype.hasOwnProperty.call(FA,t))return FA[t];for(var i=0;i<RULES.length;i++){var m=t.match(RULES[i][0]);if(m)return RULES[i][1].apply(null,m);}return null;}
 function doText(node){var v=node.nodeValue;if(!v)return;if(lang==="en"){var rec=MEM.get(node);if(rec&&v.trim()===rec.fa){node.nodeValue=v.replace(rec.fa,rec.en);}return;}var out=tr(v);if(out===null)return;var lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0],fa=faNum(out);MEM.set(node,{en:v.trim(),fa:fa});node.nodeValue=lead+fa+tail;}
 function doAttr(el){["placeholder","title","aria-label"].forEach(function(a){var v=el.getAttribute(a);if(!v)return;if(lang==="en"){var o=el.getAttribute("data-en-"+a);if(o!==null&&v===el.getAttribute("data-fa-"+a))el.setAttribute(a,o);return;}var out=tr(v);if(out===null)return;el.setAttribute("data-en-"+a,v);el.setAttribute("data-fa-"+a,faNum(out));el.setAttribute(a,faNum(out));});}
